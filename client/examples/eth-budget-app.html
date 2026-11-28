@@ -1,0 +1,160 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';frame-src about:;connect-src 'none';base-uri 'none';form-action 'none'"><title>ETH Budget Journey</title><style>body{margin:0;background:#f6f8ff;color:#202627;font:16px/1.5 system-ui}main{max-width:1100px;margin:24px auto;background:white;border:1px solid #dce0eb;border-radius:8px;overflow:hidden}.runtime-toolbar,.runtime-navigation{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid #dce0eb;flex-wrap:wrap}.runtime-toolbar strong{flex:1}button{cursor:pointer;background:white;border:1px solid #ccd5ea;border-radius:4px;padding:9px 14px;font:inherit;min-height:40px}button:focus-visible{outline:3px solid #8caf2f;outline-offset:2px}.runtime-navigation button{background:#c3f53c;border-color:#c3f53c}.app-runtime iframe{display:block;width:100%;height:70vh;min-height:440px;border:0}.runtime-error{padding:14px;color:#a63243}.runtime-navigation{border-top:1px solid #dce0eb;border-bottom:0}footer{padding:12px;font-size:12px;color:#657086;text-align:center}button:disabled{opacity:.4} [hidden]{display:none!important}@media(max-width:600px){main{margin:0;border:0;border-radius:0}.app-runtime iframe{height:75vh}}</style></head><body><main id="app"></main><footer>Made with NODRA / Runs on your device / No wallet or payments</footer><script>(function mountApplication(container, compiled, options = {}) {
+  const clone2 = (x) => JSON.parse(JSON.stringify(x));
+  const byId = new Map(compiled.screens.map((s) => [s.id, s]));
+  let disposed = false, timeout, epoch = 0;
+  let state2 = clone2(options.state || compiled.initial);
+  if (options.storageKey) try {
+    const saved2 = JSON.parse(localStorage.getItem(options.storageKey));
+    if (saved2 && typeof saved2 === "object" && byId.has(saved2.current) && JSON.stringify(saved2).length < 13e5) state2 = saved2;
+  } catch {
+  }
+  state2.current = byId.has(state2.current) ? state2.current : compiled.start;
+  state2.history = Array.isArray(state2.history) ? state2.history.filter((x) => byId.has(x)).slice(-50) : [];
+  state2.screenStates = state2.screenStates && typeof state2.screenStates === "object" ? state2.screenStates : {};
+  state2.sharedState ??= {};
+  container.replaceChildren();
+  container.classList.add("app-runtime");
+  const toolbar = document.createElement("div");
+  toolbar.className = "runtime-toolbar";
+  const back = document.createElement("button");
+  back.textContent = "Back";
+  back.type = "button";
+  back.setAttribute("aria-label", "Previous screen");
+  const heading = document.createElement("strong");
+  heading.setAttribute("aria-live", "polite");
+  const restart = document.createElement("button");
+  restart.textContent = "Restart";
+  restart.type = "button";
+  toolbar.append(back, heading, restart);
+  const error = document.createElement("p");
+  error.className = "runtime-error";
+  error.setAttribute("role", "alert");
+  error.hidden = true;
+  const frame = document.createElement("iframe");
+  frame.setAttribute("sandbox", "allow-scripts allow-forms");
+  frame.setAttribute("referrerpolicy", "no-referrer");
+  const nav = document.createElement("nav");
+  nav.className = "runtime-navigation";
+  nav.setAttribute("aria-label", "Screen transitions");
+  container.append(toolbar, error, frame, nav);
+  function status(message2, kind = "ready") {
+    options.onStatus?.(message2, kind);
+  }
+  function persist2() {
+    const snapshot = clone2(state2);
+    options.onChange?.(snapshot);
+    if (options.storageKey) try {
+      localStorage.setItem(options.storageKey, JSON.stringify(snapshot));
+    } catch {
+      status("Running in memory. Export or save to keep this app data.", "warning");
+    }
+  }
+  function failure(message2) {
+    error.textContent = String(message2).slice(0, 700);
+    error.hidden = false;
+    status("Screen needs a fix", "error");
+  }
+  function show() {
+    if (disposed) return;
+    epoch++;
+    clearTimeout(timeout);
+    error.hidden = true;
+    const s = byId.get(state2.current);
+    heading.textContent = s.name;
+    back.disabled = !state2.history.length;
+    frame.title = s.name + " screen";
+    nav.replaceChildren();
+    for (const link of s.links.filter((l) => l.showButton !== false)) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = link.label;
+      button.addEventListener("click", () => navigate(link.target));
+      nav.append(button);
+    }
+    nav.hidden = !nav.children.length;
+    frame.srcdoc = compiled.documents[s.id];
+    status("Opening " + s.name + "\u2026", "loading");
+    timeout = setTimeout(() => failure("This screen did not finish starting. Check its JavaScript or restart the app."), 6e3);
+    persist2();
+  }
+  function navigate(target, backwards = false) {
+    if (!byId.has(target)) {
+      failure("The destination screen is missing. Return to Build and repair the transition.");
+      return;
+    }
+    if (!backwards && !byId.get(state2.current).links.some((l) => l.target === target)) {
+      failure("Add a transition to this screen in Build first.");
+      return;
+    }
+    if (!backwards) {
+      state2.history.push(state2.current);
+      state2.history = state2.history.slice(-50);
+    }
+    state2.current = target;
+    show();
+  }
+  back.addEventListener("click", () => {
+    const target = state2.history.pop();
+    if (target) navigate(target, true);
+  });
+  restart.addEventListener("click", () => {
+    state2.current = compiled.start;
+    state2.history = [];
+    show();
+  });
+  async function message(event) {
+    const d = event.data;
+    if (disposed || event.source !== frame.contentWindow || !d || d.channel !== compiled.channel || d.screenId !== state2.current) return;
+    if (d.kind === "app-boot") {
+      frame.contentWindow.postMessage({ channel: compiled.channel, kind: "app-init", screenState: state2.screenStates[state2.current] || {}, sharedState: state2.sharedState }, "*");
+      return;
+    }
+    if (d.kind === "tool-ready") {
+      clearTimeout(timeout);
+      status("Running / " + byId.get(state2.current).name);
+      return;
+    }
+    if (d.kind === "tool-error") {
+      clearTimeout(timeout);
+      failure(d.message);
+      return;
+    }
+    if (d.kind === "tool-state" || d.kind === "app-state") {
+      try {
+        const json = JSON.stringify(d.value);
+        if (json.length > 1e5) throw Error();
+        const value = JSON.parse(json);
+        if (d.kind === "tool-state") state2.screenStates[state2.current] = value;
+        else state2.sharedState = value;
+        persist2();
+      } catch {
+        failure("App data must be valid JSON under 100 KB.");
+      }
+      return;
+    }
+    if (d.kind === "app-navigate") {
+      navigate(String(d.target));
+      return;
+    }
+    if (d.kind === "tool-rpc" && typeof d.id === "string") {
+      const source2 = event.source, currentEpoch = epoch;
+      try {
+        if (!options.readNetwork) throw Error("RH network reads require the hosted NODRA runtime.");
+        const value = await options.readNetwork(d.network);
+        if (!disposed && epoch === currentEpoch) source2.postMessage({ channel: compiled.channel, kind: "tool-rpc-result", id: d.id, value }, "*");
+      } catch (e) {
+        if (!disposed && epoch === currentEpoch) source2.postMessage({ channel: compiled.channel, kind: "tool-rpc-result", id: d.id, error: e.message }, "*");
+      }
+    }
+  }
+  window.addEventListener("message", message);
+  show();
+  return { stop() {
+    disposed = true;
+    clearTimeout(timeout);
+    window.removeEventListener("message", message);
+    frame.removeAttribute("srcdoc");
+    frame.src = "about:blank";
+    status("Stopped", "stopped");
+  }, getState: () => clone2(state2) };
+})(document.querySelector("#app"),{"id":"90d2bf9e-63f3-4f26-9156-2d7900036008","name":"ETH Budget Journey","start":"welcome","channel":"5c8c07dc-1725-4204-ace2-49d860094e66","screens":[{"id":"welcome","name":"Welcome","links":[{"id":"begin","label":"Plan my budget","target":"budget","selector":"","showButton":false}]},{"id":"budget","name":"Budget planner","links":[{"id":"review","label":"Review plan","target":"summary","selector":"","showButton":false},{"id":"home","label":"Welcome","target":"welcome","selector":"","showButton":true}]},{"id":"summary","name":"Summary","links":[{"id":"edit","label":"Edit my plan","target":"budget","selector":"","showButton":false},{"id":"again","label":"Start","target":"welcome","selector":"","showButton":true}]}],"documents":{"welcome":"\u003c!doctype html>\u003chtml>\u003chead>\u003cmeta charset=\"utf-8\">\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\u003cmeta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data: blob:;font-src data:;connect-src 'none';form-action 'none';base-uri 'none'\">\u003ctitle>Welcome\u003c/title>\u003cstyle>*{box-sizing:border-box}body{margin:0;padding:20px;font:16px/1.5 system-ui;color:#202627;background:white}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8caf2f;outline-offset:2px}body{padding:30px;font:16px/1.6 system-ui;color:#202627;background:#fcfdff}h1{font:600 32px/1.16 system-ui;letter-spacing:-1px;margin:14px 0}p{color:#667087;max-width:54ch}label{display:grid;gap:7px;margin:16px 0}input{padding:11px;border:1px solid #d4dced;border-radius:5px;width:100%;background:white}button{padding:11px 17px;border:1px solid #b2d848;border-radius:5px;background:#c3f53c;color:#243216;font-weight:600;margin:12px 8px 0 0}small{color:#637086}output{display:block;font-size:28px;font-weight:600;color:#2546e8;margin:20px 0}.error{color:#ac3947}.tag{display:inline-block;background:#eef5dd;color:#4c631c;padding:3px 8px;border-radius:3px;font-size:12px}dl{display:grid;grid-template-columns:1fr 1fr;gap:12px}dt{color:#667087}dd{margin:0;font-weight:600}\u003c/style>\u003c/head>\u003cbody>\u003cspan class=\"tag\">Robinhood Chain / scenario\u003c/span>\u003ch1>A little structure for your ETH budget.\u003c/h1>\u003cp>Set a capped budget, split it across planned runs, and keep the summary in one small app.\u003c/p>\u003cp>This example calculates a plan. It does not move funds.\u003c/p>\u003cbutton data-nodra-go=\"budget\">Plan my budget\u003c/button>\u003cscript>const channel=\"5c8c07dc-1725-4204-ace2-49d860094e66\",standalone=false,initialState={},appContext={\"screenId\":\"welcome\",\"links\":[{\"id\":\"begin\",\"label\":\"Plan my budget\",\"target\":\"budget\",\"selector\":\"\",\"showButton\":false}]};\nconst storageKey='nodecraft-export-'+\"Welcome\";let currentState=initialState,turnWork=0;const pending=new Map();\nlet sharedState={},initialize;const initialized=appContext?new Promise(resolve=>initialize=resolve):Promise.resolve();\nfunction send(kind,data={}){if(!standalone)parent.postMessage({channel,kind,screenId:appContext?.screenId,...data},'*');}\nfunction __ncGuard_5c8c07dc17254204ace249d860094e66(){if(++turnWork>100000)throw new Error('A loop exceeded the preview limit. Revise the tool before running it again.');}\nsetInterval(()=>{turnWork=0;},20);\nwindow.nodecraft=Object.freeze({\n getState:()=>JSON.parse(JSON.stringify(currentState)),\n setState(value){const data=JSON.stringify(value);if(data.length>100000)throw new Error('Keep tool state under 100 KB.');currentState=JSON.parse(data);if(standalone){try{localStorage.setItem(storageKey,data);}catch{}}else send('tool-state',{value:currentState});},\n download(name,text,type='text/plain'){const url=URL.createObjectURL(new Blob([String(text)],{type}));const a=document.createElement('a');a.href=url;a.download=String(name).replace(/[^a-zA-Z0-9_.-]/g,'_').slice(0,100);a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},\n readNetwork(network='mainnet'){if(!['mainnet','testnet'].includes(network))return Promise.reject(new Error('Choose mainnet or testnet.'));if(standalone)return Promise.reject(new Error('Network reads are available inside Nodecraft.'));return new Promise((resolve,reject)=>{const id=crypto.randomUUID();const timer=setTimeout(()=>{pending.delete(id);reject(new Error('The public network read timed out.'));},12000);pending.set(id,{resolve,reject,timer});send('tool-rpc',{id,network});});}\n});\nwindow.nodra=Object.freeze({getState:window.nodecraft.getState,setState:window.nodecraft.setState,download:window.nodecraft.download,readNetwork:window.nodecraft.readNetwork,getAppState:()=>JSON.parse(JSON.stringify(sharedState)),setAppState(value){if(!appContext)throw Error('Open this screen in Build to use app data.');const data=JSON.stringify(value);if(data.length>100000)throw Error('Keep app data under 100 KB.');sharedState=JSON.parse(data);send('app-state',{value:sharedState});},go(target){if(!appContext)throw Error('Open this screen in Build to navigate.');send('app-navigate',{target:String(target)});}});\nif(appContext){\n addEventListener('message',e=>{if(e.source!==parent||e.data?.channel!==channel||e.data?.kind!=='app-init'||!initialize)return;currentState=e.data.screenState||{};sharedState=e.data.sharedState||{};initialize();initialize=null;});\n document.addEventListener('click',e=>{const a=e.target.closest('a');if(a)e.preventDefault();const target=e.target.closest('[data-nodra-go]');if(target){e.preventDefault();window.nodra.go(target.getAttribute('data-nodra-go'));return;}for(const link of appContext.links||[])if(link.selector){try{if(e.target.closest(link.selector)){e.preventDefault();window.nodra.go(link.target);return;}}catch{}}});\n send('app-boot');\n}\nif(standalone){try{currentState=JSON.parse(localStorage.getItem(storageKey))||initialState;}catch{}}\naddEventListener('message',e=>{if(e.source!==parent||e.data?.channel!==channel||e.data?.kind!=='tool-rpc-result')return;const p=pending.get(e.data.id);if(!p)return;clearTimeout(p.timer);pending.delete(e.data.id);e.data.error?p.reject(new Error(e.data.error)):p.resolve(e.data.value);});\naddEventListener('error',e=>send('tool-error',{message:String(e.message).slice(0,700)}));\naddEventListener('unhandledrejection',e=>send('tool-error',{message:String(e.reason?.message||e.reason).slice(0,700)}));\nconsole.log=(...args)=>send('tool-log',{message:args.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join(' ').slice(0,2000)});\n(async()=>{await initialized;try{\nsend('tool-ready');}catch(error){send('tool-error',{message:String(error.message).slice(0,700)});}})();\u003c/script>\u003c/body>\u003c/html>","budget":"\u003c!doctype html>\u003chtml>\u003chead>\u003cmeta charset=\"utf-8\">\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\u003cmeta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data: blob:;font-src data:;connect-src 'none';form-action 'none';base-uri 'none'\">\u003ctitle>Budget planner\u003c/title>\u003cstyle>*{box-sizing:border-box}body{margin:0;padding:20px;font:16px/1.5 system-ui;color:#202627;background:white}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8caf2f;outline-offset:2px}body{padding:30px;font:16px/1.6 system-ui;color:#202627;background:#fcfdff}h1{font:600 32px/1.16 system-ui;letter-spacing:-1px;margin:14px 0}p{color:#667087;max-width:54ch}label{display:grid;gap:7px;margin:16px 0}input{padding:11px;border:1px solid #d4dced;border-radius:5px;width:100%;background:white}button{padding:11px 17px;border:1px solid #b2d848;border-radius:5px;background:#c3f53c;color:#243216;font-weight:600;margin:12px 8px 0 0}small{color:#637086}output{display:block;font-size:28px;font-weight:600;color:#2546e8;margin:20px 0}.error{color:#ac3947}.tag{display:inline-block;background:#eef5dd;color:#4c631c;padding:3px 8px;border-radius:3px;font-size:12px}dl{display:grid;grid-template-columns:1fr 1fr;gap:12px}dt{color:#667087}dd{margin:0;font-weight:600}\u003c/style>\u003c/head>\u003cbody>\u003cspan class=\"tag\">ETH / editable scenario\u003c/span>\u003ch1>Give the idea a budget.\u003c/h1>\u003cform id=\"budget-form\">\u003clabel>Total budget (ETH)\u003cinput id=\"eth\" type=\"number\" min=\"0.000001\" step=\"any\" value=\"0.2\" required=\"\">\u003c/label>\u003clabel>Number of runs\u003cinput id=\"runs\" type=\"number\" min=\"1\" max=\"100\" step=\"1\" value=\"20\" required=\"\">\u003c/label>\u003coutput id=\"allocation\">\u003c/output>\u003cp id=\"error\" class=\"error\" role=\"status\">\u003c/p>\u003cbutton type=\"submit\">Review plan\u003c/button>\u003c/form>\u003cscript>const channel=\"5c8c07dc-1725-4204-ace2-49d860094e66\",standalone=false,initialState={},appContext={\"screenId\":\"budget\",\"links\":[{\"id\":\"review\",\"label\":\"Review plan\",\"target\":\"summary\",\"selector\":\"\",\"showButton\":false},{\"id\":\"home\",\"label\":\"Welcome\",\"target\":\"welcome\",\"selector\":\"\",\"showButton\":true}]};\nconst storageKey='nodecraft-export-'+\"Budget planner\";let currentState=initialState,turnWork=0;const pending=new Map();\nlet sharedState={},initialize;const initialized=appContext?new Promise(resolve=>initialize=resolve):Promise.resolve();\nfunction send(kind,data={}){if(!standalone)parent.postMessage({channel,kind,screenId:appContext?.screenId,...data},'*');}\nfunction __ncGuard_5c8c07dc17254204ace249d860094e66(){if(++turnWork>100000)throw new Error('A loop exceeded the preview limit. Revise the tool before running it again.');}\nsetInterval(()=>{turnWork=0;},20);\nwindow.nodecraft=Object.freeze({\n getState:()=>JSON.parse(JSON.stringify(currentState)),\n setState(value){const data=JSON.stringify(value);if(data.length>100000)throw new Error('Keep tool state under 100 KB.');currentState=JSON.parse(data);if(standalone){try{localStorage.setItem(storageKey,data);}catch{}}else send('tool-state',{value:currentState});},\n download(name,text,type='text/plain'){const url=URL.createObjectURL(new Blob([String(text)],{type}));const a=document.createElement('a');a.href=url;a.download=String(name).replace(/[^a-zA-Z0-9_.-]/g,'_').slice(0,100);a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},\n readNetwork(network='mainnet'){if(!['mainnet','testnet'].includes(network))return Promise.reject(new Error('Choose mainnet or testnet.'));if(standalone)return Promise.reject(new Error('Network reads are available inside Nodecraft.'));return new Promise((resolve,reject)=>{const id=crypto.randomUUID();const timer=setTimeout(()=>{pending.delete(id);reject(new Error('The public network read timed out.'));},12000);pending.set(id,{resolve,reject,timer});send('tool-rpc',{id,network});});}\n});\nwindow.nodra=Object.freeze({getState:window.nodecraft.getState,setState:window.nodecraft.setState,download:window.nodecraft.download,readNetwork:window.nodecraft.readNetwork,getAppState:()=>JSON.parse(JSON.stringify(sharedState)),setAppState(value){if(!appContext)throw Error('Open this screen in Build to use app data.');const data=JSON.stringify(value);if(data.length>100000)throw Error('Keep app data under 100 KB.');sharedState=JSON.parse(data);send('app-state',{value:sharedState});},go(target){if(!appContext)throw Error('Open this screen in Build to navigate.');send('app-navigate',{target:String(target)});}});\nif(appContext){\n addEventListener('message',e=>{if(e.source!==parent||e.data?.channel!==channel||e.data?.kind!=='app-init'||!initialize)return;currentState=e.data.screenState||{};sharedState=e.data.sharedState||{};initialize();initialize=null;});\n document.addEventListener('click',e=>{const a=e.target.closest('a');if(a)e.preventDefault();const target=e.target.closest('[data-nodra-go]');if(target){e.preventDefault();window.nodra.go(target.getAttribute('data-nodra-go'));return;}for(const link of appContext.links||[])if(link.selector){try{if(e.target.closest(link.selector)){e.preventDefault();window.nodra.go(link.target);return;}}catch{}}});\n send('app-boot');\n}\nif(standalone){try{currentState=JSON.parse(localStorage.getItem(storageKey))||initialState;}catch{}}\naddEventListener('message',e=>{if(e.source!==parent||e.data?.channel!==channel||e.data?.kind!=='tool-rpc-result')return;const p=pending.get(e.data.id);if(!p)return;clearTimeout(p.timer);pending.delete(e.data.id);e.data.error?p.reject(new Error(e.data.error)):p.resolve(e.data.value);});\naddEventListener('error',e=>send('tool-error',{message:String(e.message).slice(0,700)}));\naddEventListener('unhandledrejection',e=>send('tool-error',{message:String(e.reason?.message||e.reason).slice(0,700)}));\nconsole.log=(...args)=>send('tool-log',{message:args.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join(' ').slice(0,2000)});\n(async()=>{await initialized;try{const saved=window.nodra.getAppState();const eth=document.querySelector('#eth'),runs=document.querySelector('#runs'),out=document.querySelector('#allocation');eth.value=saved.eth??0.2;runs.value=saved.runs??20;function calculate(){const e=Number(eth.value),n=Number(runs.value),valid=Number.isFinite(e)&&e>0&&Number.isInteger(n)&&n>=1&&n\u003c=100;out.textContent=valid?(e/n).toFixed(6)+' ETH per run':'Enter a positive budget and 1–100 whole runs.';return valid;}[eth,runs].forEach(el=>el.addEventListener('input',calculate));document.querySelector('#budget-form').addEventListener('submit',event=>{event.preventDefault();if(!calculate())return;window.nodra.setAppState({eth:Number(eth.value),runs:Number(runs.value)});window.nodra.go('summary');});calculate();\nsend('tool-ready');}catch(error){send('tool-error',{message:String(error.message).slice(0,700)});}})();\u003c/script>\u003c/body>\u003c/html>","summary":"\u003c!doctype html>\u003chtml>\u003chead>\u003cmeta charset=\"utf-8\">\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\u003cmeta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data: blob:;font-src data:;connect-src 'none';form-action 'none';base-uri 'none'\">\u003ctitle>Summary\u003c/title>\u003cstyle>*{box-sizing:border-box}body{margin:0;padding:20px;font:16px/1.5 system-ui;color:#202627;background:white}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8caf2f;outline-offset:2px}body{padding:30px;font:16px/1.6 system-ui;color:#202627;background:#fcfdff}h1{font:600 32px/1.16 system-ui;letter-spacing:-1px;margin:14px 0}p{color:#667087;max-width:54ch}label{display:grid;gap:7px;margin:16px 0}input{padding:11px;border:1px solid #d4dced;border-radius:5px;width:100%;background:white}button{padding:11px 17px;border:1px solid #b2d848;border-radius:5px;background:#c3f53c;color:#243216;font-weight:600;margin:12px 8px 0 0}small{color:#637086}output{display:block;font-size:28px;font-weight:600;color:#2546e8;margin:20px 0}.error{color:#ac3947}.tag{display:inline-block;background:#eef5dd;color:#4c631c;padding:3px 8px;border-radius:3px;font-size:12px}dl{display:grid;grid-template-columns:1fr 1fr;gap:12px}dt{color:#667087}dd{margin:0;font-weight:600}\u003c/style>\u003c/head>\u003cbody>\u003cspan class=\"tag\">Your saved scenario\u003c/span>\u003ch1>A plan you can revisit.\u003c/h1>\u003cdl>\u003cdt>Total budget\u003c/dt>\u003cdd id=\"total\">\u003c/dd>\u003cdt>Runs\u003c/dt>\u003cdd id=\"count\">\u003c/dd>\u003cdt>Budget per run\u003c/dt>\u003cdd id=\"each\">\u003c/dd>\u003c/dl>\u003cp>Saved between screens and on this device. No ETH is reserved or sent.\u003c/p>\u003cbutton data-nodra-go=\"budget\">Edit my plan\u003c/button>\u003cscript>const channel=\"5c8c07dc-1725-4204-ace2-49d860094e66\",standalone=false,initialState={},appContext={\"screenId\":\"summary\",\"links\":[{\"id\":\"edit\",\"label\":\"Edit my plan\",\"target\":\"budget\",\"selector\":\"\",\"showButton\":false},{\"id\":\"again\",\"label\":\"Start\",\"target\":\"welcome\",\"selector\":\"\",\"showButton\":true}]};\nconst storageKey='nodecraft-export-'+\"Summary\";let currentState=initialState,turnWork=0;const pending=new Map();\nlet sharedState={},initialize;const initialized=appContext?new Promise(resolve=>initialize=resolve):Promise.resolve();\nfunction send(kind,data={}){if(!standalone)parent.postMessage({channel,kind,screenId:appContext?.screenId,...data},'*');}\nfunction __ncGuard_5c8c07dc17254204ace249d860094e66(){if(++turnWork>100000)throw new Error('A loop exceeded the preview limit. Revise the tool before running it again.');}\nsetInterval(()=>{turnWork=0;},20);\nwindow.nodecraft=Object.freeze({\n getState:()=>JSON.parse(JSON.stringify(currentState)),\n setState(value){const data=JSON.stringify(value);if(data.length>100000)throw new Error('Keep tool state under 100 KB.');currentState=JSON.parse(data);if(standalone){try{localStorage.setItem(storageKey,data);}catch{}}else send('tool-state',{value:currentState});},\n download(name,text,type='text/plain'){const url=URL.createObjectURL(new Blob([String(text)],{type}));const a=document.createElement('a');a.href=url;a.download=String(name).replace(/[^a-zA-Z0-9_.-]/g,'_').slice(0,100);a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},\n readNetwork(network='mainnet'){if(!['mainnet','testnet'].includes(network))return Promise.reject(new Error('Choose mainnet or testnet.'));if(standalone)return Promise.reject(new Error('Network reads are available inside Nodecraft.'));return new Promise((resolve,reject)=>{const id=crypto.randomUUID();const timer=setTimeout(()=>{pending.delete(id);reject(new Error('The public network read timed out.'));},12000);pending.set(id,{resolve,reject,timer});send('tool-rpc',{id,network});});}\n});\nwindow.nodra=Object.freeze({getState:window.nodecraft.getState,setState:window.nodecraft.setState,download:window.nodecraft.download,readNetwork:window.nodecraft.readNetwork,getAppState:()=>JSON.parse(JSON.stringify(sharedState)),setAppState(value){if(!appContext)throw Error('Open this screen in Build to use app data.');const data=JSON.stringify(value);if(data.length>100000)throw Error('Keep app data under 100 KB.');sharedState=JSON.parse(data);send('app-state',{value:sharedState});},go(target){if(!appContext)throw Error('Open this screen in Build to navigate.');send('app-navigate',{target:String(target)});}});\nif(appContext){\n addEventListener('message',e=>{if(e.source!==parent||e.data?.channel!==channel||e.data?.kind!=='app-init'||!initialize)return;currentState=e.data.screenState||{};sharedState=e.data.sharedState||{};initialize();initialize=null;});\n document.addEventListener('click',e=>{const a=e.target.closest('a');if(a)e.preventDefault();const target=e.target.closest('[data-nodra-go]');if(target){e.preventDefault();window.nodra.go(target.getAttribute('data-nodra-go'));return;}for(const link of appContext.links||[])if(link.selector){try{if(e.target.closest(link.selector)){e.preventDefault();window.nodra.go(link.target);return;}}catch{}}});\n send('app-boot');\n}\nif(standalone){try{currentState=JSON.parse(localStorage.getItem(storageKey))||initialState;}catch{}}\naddEventListener('message',e=>{if(e.source!==parent||e.data?.channel!==channel||e.data?.kind!=='tool-rpc-result')return;const p=pending.get(e.data.id);if(!p)return;clearTimeout(p.timer);pending.delete(e.data.id);e.data.error?p.reject(new Error(e.data.error)):p.resolve(e.data.value);});\naddEventListener('error',e=>send('tool-error',{message:String(e.message).slice(0,700)}));\naddEventListener('unhandledrejection',e=>send('tool-error',{message:String(e.reason?.message||e.reason).slice(0,700)}));\nconsole.log=(...args)=>send('tool-log',{message:args.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join(' ').slice(0,2000)});\n(async()=>{await initialized;try{const s=window.nodra.getAppState();const eth=Number(s.eth)||0.2,runs=Number(s.runs)||20;document.querySelector('#total').textContent=eth+' ETH';document.querySelector('#count').textContent=String(runs);document.querySelector('#each').textContent=(eth/runs).toFixed(6)+' ETH';\nsend('tool-ready');}catch(error){send('tool-error',{message:String(error.message).slice(0,700)});}})();\u003c/script>\u003c/body>\u003c/html>"},"initial":{"current":"welcome","history":[],"sharedState":{"eth":0.2,"runs":20},"screenStates":{"welcome":{},"budget":{},"summary":{}}}},{storageKey:"nodra-run-90d2bf9e-63f3-4f26-9156-2d7900036008"});</script></body></html>

@@ -1,0 +1,12 @@
+.env*
+!.env.example
+.dev.vars*
+node_modules/
+.sites-runtime/
+outputs/
+dist/
+*.sqlite*
+*.log
+.vercel
+public/
+.DS_Store

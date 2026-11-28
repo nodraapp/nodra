@@ -1,0 +1,12 @@
+import {createServer} from 'node:http';
+import {readFile,stat} from 'node:fs/promises';
+import {parseEnv} from 'node:util';
+import {spawnSync} from 'node:child_process';
+const build=spawnSync(process.execPath,['scripts/build-vercel.mjs'],{stdio:'inherit'});if(build.status)process.exit(build.status);
+Object.assign(process.env,parseEnv(await readFile('.env.vercel.local','utf8')),parseEnv(await readFile('.env.operations.local','utf8')));process.env.BETTER_AUTH_URL='http://127.0.0.1:8769';
+if(process.env.NODRA_QA_ALLOW_PROVIDER!=='1')delete process.env.OPENAI_API_KEY;
+const {handleRequest}=await import('../server/handler.mjs'),{getPool}=await import('../server/postgres.mjs'),{closeBackupPool}=await import('../server/backup.mjs');
+const types={html:'text/html;charset=utf-8',css:'text/css',mjs:'text/javascript',js:'text/javascript',svg:'image/svg+xml',png:'image/png',jpg:'image/jpeg',json:'application/json'};
+const server=createServer(async(req,res)=>{try{const url=new URL(req.url,process.env.BETTER_AUTH_URL);if(url.pathname.startsWith('/api/')){const chunks=[];for await(const c of req)chunks.push(c);const headers=new Headers(req.headers);headers.set('x-vercel-forwarded-for','192.0.2.110');const r=await handleRequest(new Request(url,{method:req.method,headers,...(!['GET','HEAD'].includes(req.method)?{body:Buffer.concat(chunks)}:{})}));const out=Object.fromEntries(r.headers);const cookies=r.headers.getSetCookie();if(cookies.length)out['set-cookie']=cookies;res.writeHead(r.status,out);res.end(Buffer.from(await r.arrayBuffer()));return;}let file=url.pathname==='/'?'public/index.html':'public'+url.pathname;if(file.includes('..'))throw Error();try{if(!(await stat(file)).isFile())throw Error();}catch{file+='.html';}const body=await readFile(file);res.writeHead(200,{'content-type':types[file.split('.').at(-1)]||'application/octet-stream','cache-control':'no-store','content-security-policy':"frame-src 'self' blob:; object-src 'none'; base-uri 'self'"});res.end(body);}catch{res.writeHead(404,{'content-type':'text/plain'});res.end('Not found');}});
+server.listen(8769,'127.0.0.1',()=>console.log('Full NODRA preview: http://127.0.0.1:8769 (synthetic test accounts; provider calls disabled unless explicitly enabled).'));
+for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>server.close(async()=>{await getPool().end();await closeBackupPool();process.exit(0);}));

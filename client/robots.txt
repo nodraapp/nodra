@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /run
+Disallow: /share
+Sitemap: https://www.nodraapp.xyz/sitemap.xml
+Disallow: /ops
+Disallow: /support

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2546e8">
+  <script src="theme-init.js"></script><script src="startup.js" defer></script>
+  <meta name="description" content="NODRA is a playground for working ideas. Describe a tool, connect its logic and run it in your browser. Built for Robinhood Chain.">
+  <title>NODRA — a playground for ideas</title>
+  <link rel="canonical" href="https://www.nodraapp.xyz/">
+  <meta property="og:title" content="NODRA — ideas into working apps">
+  <meta property="og:description" content="Describe tools, connect screens, run and publish your browser apps.">
+  <meta property="og:url" content="https://www.nodraapp.xyz/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://www.nodraapp.xyz/assets/social-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://www.nodraapp.xyz/assets/social-card.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"NODRA","url":"https://www.nodraapp.xyz/","applicationCategory":"DeveloperApplication","operatingSystem":"Web browser","description":"Describe tools, connect screens and publish working browser apps with editable HTML, CSS and JavaScript."}</script>
+  <link rel="icon" href="assets/favicon-nodra.svg?v=1" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="polish.css?v=6">
+  <link rel="stylesheet" href="builder.css?v=3">
+  <link rel="stylesheet" href="crystal.css?v=1">
+  <link rel="stylesheet" href="theme.css">
+  <script type="module" src="theme.mjs"></script>
+  <script type="module" src="app.mjs?v=5"></script>
+  <script type="module" src="hero-crystal.mjs?v=1"></script>
+</head>
+<body>
+<a class="skip-link" href="#workspace">Skip to workspace</a>
+<header class="topbar">
+  <a href="#" class="brand" aria-label="NODRA home"><img src="assets/nodra-mark-light.svg" alt="" width="38" height="38"><span>NODRA</span></a>
+  <nav aria-label="Main navigation">
+    <a class="nav-current" href="#workspace">Workspace</a>
+    <a href="build.html">Build</a>
+    <button data-action="templates">Templates</button>
+    <button data-action="projects">My projects</button>
+    <button data-action="guide">Guide</button>
+  </nav>
+  <div class="header-end"><span class="reference-label">Public beta</span><button class="header-new" data-action="new">New project</button></div>
+</header>
+<div class="network-bar"><span class="chain-mark" aria-hidden="true">R</span><span>Built for Robinhood Chain</span><span class="chain-meta">ETH gas / chain 4663</span><button data-action="about">About NODRA</button></div>
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-artboard" aria-hidden="true">
+    <img class="hero-plate" src="assets/nodra-hero-c.png" alt="" width="2020" height="778" fetchpriority="high">
+    <div id="decorative-crystal" class="crystal-stage">
+      <img class="crystal-layer" src="assets/nodra-crystal-layer.png" alt="" width="2020" height="778">
+      <svg id="crystal-flow" viewBox="0 0 2020 778" aria-hidden="true">
+        <defs><filter id="packet-glow" x="-300%" y="-300%" width="700%" height="700%"><feGaussianBlur stdDeviation="3"/></filter><path id="crystal-route" d="M1366 200V322L1530 200V322"/></defs>
+        <g fill="#c3f53c" stroke="none">
+          <circle r="11" opacity=".6" filter="url(#packet-glow)"><animateMotion dur="7.2s" repeatCount="indefinite" calcMode="paced"><mpath href="#crystal-route"/></animateMotion></circle>
+          <circle r="4.5" fill="#fcffd8"><animateMotion dur="7.2s" repeatCount="indefinite" calcMode="paced"><mpath href="#crystal-route"/></animateMotion></circle>
+          <circle r="3" opacity=".75"><animateMotion dur="7.2s" begin=".12s" repeatCount="indefinite" calcMode="paced"><mpath href="#crystal-route"/></animateMotion></circle>
+          <circle r="2" opacity=".5"><animateMotion dur="7.2s" begin=".24s" repeatCount="indefinite" calcMode="paced"><mpath href="#crystal-route"/></animateMotion></circle>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <div class="hero-content"><p class="hero-note">A playground for ideas</p><h1 id="hero-title">NODRA</h1><p class="hero-line">A little imagination.<br>A whole new way to build.</p><div class="hero-actions"><a class="button lime" href="#workspace">Open workspace</a><button class="button hero-secondary" data-action="templates">Explore templates</button></div></div>
+  <span class="art-caption">An idea, taking shape.</span>
+  <button class="art-motion" id="crystal-motion" aria-label="Pause crystal animation" aria-controls="decorative-crystal" hidden><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M6 4v10M12 4v10"/></svg><span>Pause motion</span></button>
+</section>
+<div class="principle-strip"><span><i class="tiny-symbol">◇</i> Draw it.</span><span><i class="tiny-symbol">⌘</i> Connect it.</span><span><i class="tiny-symbol">&lt;/&gt;</i> Make it real.</span><span class="strip-right">JavaScript <span class="strip-faint">/</span> Robinhood Chain <span class="strip-faint">/</span> Your ideas</span></div>
+<main id="workspace" tabindex="-1">
+  <div class="workspace-heading"><div><h2>Your workspace.</h2><p>Connect a thought. Run a little tool.</p></div><div class="project-tools"><input id="project-name" aria-label="Project name" maxlength="60"><button class="icon-button" data-action="save" aria-label="Save project" title="Save project"></button><button class="icon-button" data-action="import" aria-label="Import project" title="Import project"></button><button class="icon-button" data-action="export-project" aria-label="Export project" title="Export project"></button></div></div>
+  <div class="starter-bar"><span>Templates</span><button data-action="load-template" data-template="budget">ETH budget planner</button><button data-action="load-template" data-template="network">Read the RH network</button><button data-action="load-template" data-template="counter">Your first counter</button><button class="text-button" data-action="new">A blank canvas</button></div>
+  <div class="local-bar"><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 15H5a4 4 0 0 1-.2-8 5 5 0 0 1 9.5-1A4.5 4.5 0 0 1 15 15H6Z"/></svg> Kept in this browser.</span><span id="save-status" role="status">Ready to create</span><button data-action="projects">Your saved projects</button></div>
+  <div class="workbench">
+    <div class="editor-toolbar"><div role="tablist" aria-label="Coding modes" class="mode-tabs">
+      <button role="tab" data-mode="diagram" aria-selected="true">Diagram</button><button role="tab" data-mode="blocks" aria-selected="false">Blocks</button><button role="tab" data-mode="sketch" aria-selected="false">Sketch</button><button role="tab" data-mode="describe" aria-selected="false">Describe</button><button role="tab" data-mode="code" aria-selected="false">Code</button>
+    </div><div class="run-controls"><span class="language-label">JavaScript</span><button class="icon-button" data-action="validate" aria-label="Check graph" title="Check graph"></button><button class="button primary" id="run-button" data-action="run"><span class="run-triangle" aria-hidden="true"></span>Run</button><button class="button" id="pause-button" data-action="pause" hidden>Pause</button><button class="icon-button" id="step-button" data-action="step" aria-label="Run one step" title="Run one step"></button><button class="icon-button" id="stop-button" data-action="stop" aria-label="Stop execution" title="Stop execution" disabled></button></div></div>
+    <div class="system-bar"><span><span id="graph-kind">Graph</span> <b id="graph-summary">5 blocks</b></span><span>Source <b id="source-summary">JavaScript</b></span><span>Runtime <b id="runtime-summary">browser</b></span><span>State <b id="execution-status">Ready</b></span></div>
+    <div id="validation-panel" class="validation-panel" role="status" hidden></div>
+    <div class="editor-panes" id="editor-panes">
+      <section class="logic-pane" aria-label="Logic editor">
+        <div id="diagram-view" class="mode-view">
+          <div class="block-library" aria-label="Add a block"><button data-add="input">+ Input</button><button data-add="calculate">+ Calculate</button><button data-add="condition">+ Condition</button><button data-add="repeat">+ Repeat</button><button data-add="output">+ Output</button><button data-action="add-menu" aria-label="More block types">More</button></div>
+          <div class="canvas-wrap" id="canvas-wrap"><div class="graph-canvas" id="graph-canvas"><svg id="connections" aria-hidden="true"></svg><div id="nodes"></div></div></div>
+          <div class="canvas-tools"><span id="canvas-help">Select a block to edit.</span><div><button data-action="arrange-graph" aria-label="Arrange graph" title="Arrange blocks">Arrange</button><button data-action="zoom-out" aria-label="Zoom out">−</button><span id="zoom-label" aria-live="polite">100%</span><button data-action="zoom-in" aria-label="Zoom in">+</button><button data-action="fit-graph" aria-label="Fit graph">Fit</button></div></div>
+        </div>
+        <div id="blocks-view" class="mode-view" hidden><div class="block-library"><span>Edit the same graph as a list</span><button data-action="add-menu">Add a block</button></div><div id="block-list" class="block-list"></div></div>
+        <div id="sketch-view" class="mode-view" hidden><div class="block-library"><button data-action="pen" aria-pressed="true">Pen</button><button data-action="eraser" aria-pressed="false">Eraser</button><button data-action="undo-sketch">Undo</button><button data-action="clear-sketch">Clear</button><button data-action="export-sketch">Export PNG</button></div><div class="sketch-surface"><canvas id="sketch-canvas" width="1000" height="650" aria-label="Sketch canvas"></canvas></div><p class="mode-note">Sketch your layout or logic. Sketches are notes; they don't generate code.</p></div>
+        <div id="describe-view" class="mode-view describe-view" hidden>
+          <div class="ai-provider-row"><span id="ai-provider">Checking AI builder…</span><span class="ai-label">AI builder</span></div>
+          <div class="describe-top"><span class="describe-symbol" aria-hidden="true">✳</span><h3>What are we making?</h3><p>Describe a tool. Get a working interface and real JavaScript.</p></div>
+          <textarea id="description-input" aria-label="Describe your tool" maxlength="6000" placeholder="Make a tip calculator with a bill amount, tip percentage, a people slider, and the amount each person pays." rows="4"></textarea>
+          <div class="description-presets"><button data-prompt="Make a tip calculator with bill amount, tip percentage and number of people. Show total and per-person amounts, validate inputs, and save my settings.">Tip calculator</button><button data-prompt="Build a three-column kanban board for To do, Doing and Done. Let me add, edit, move and delete tasks, filter by text, and save the board after reload.">Task board</button><button data-prompt="Build a CSV expense analyzer. I paste date,category,amount CSV; validate bad rows, show total and category breakdown, filter by category, and download the filtered CSV.">CSV analyzer</button></div>
+          <div class="ai-build-controls"><button class="button primary" id="build-ai-button" data-action="build-ai">Generate tool</button><button class="button" id="repair-ai-button" data-action="repair-ai" hidden>Fix with AI · uses 1 build</button><button class="button" id="cancel-ai-button" data-action="cancel-ai" hidden>Stop generation</button><button class="text-button" data-action="refresh-ai">Check availability</button><button class="text-button" id="check-ai-button" data-action="check-ai" hidden>Check saved build</button></div>
+          <p id="description-message" role="status" class="ai-build-status"></p><p id="ai-budget" class="mode-note">AI builds use the connected OpenAI API balance. Running a tool is free.</p>
+          <div id="ai-conversation" aria-label="Build conversation"></div><div id="ai-versions"></div>
+        </div>
+        <div id="code-view" class="mode-view" hidden><div class="block-library"><span id="code-context">JavaScript sandbox</span><button data-action="code-from-graph" id="graph-code-button">Use graph code</button><div id="artifact-code-tabs" hidden><button data-artifact-code="html" aria-pressed="true">HTML</button><button data-artifact-code="css" aria-pressed="false">CSS</button><button data-artifact-code="js" aria-pressed="false">JavaScript</button></div></div><textarea id="code-editor" aria-label="JavaScript code" spellcheck="false"></textarea><p class="mode-note" id="code-note">Code runs in a network-disabled worker with a 2-second limit. Use Diagram for trusted RH network reads.</p></div>
+      </section>
+      <section class="result-pane" aria-label="Source and result">
+        <div class="result-toolbar"><div role="tablist" aria-label="Result views"><button role="tab" data-output-tab="source" aria-selected="true">Source</button><button role="tab" data-output-tab="output" aria-selected="false">Output</button><button role="tab" data-output-tab="console" aria-selected="false">Console <span id="console-count"></span></button></div><div><button class="icon-button" data-action="copy-code" aria-label="Copy generated code" title="Copy generated code"></button><button class="icon-button" data-action="download-code" aria-label="Download JavaScript" title="Download JavaScript"></button><button class="icon-button" data-action="mobile-preview" aria-label="Toggle mobile preview" title="Toggle mobile preview" aria-pressed="false"></button></div></div>
+        <div id="source-view"><pre id="source-code"></pre></div>
+        <div id="output-view" hidden><div class="output-context" id="output-context">Your result appears here after a run.</div><div class="iframe-shell" id="iframe-shell"><iframe id="result-frame" title="Your tool preview" sandbox="allow-scripts allow-forms allow-downloads" referrerpolicy="no-referrer"></iframe></div></div>
+        <div id="console-view" hidden><div id="console-log" role="log" aria-live="polite"></div><button class="text-button clear-console" data-action="clear-console">Clear console</button></div>
+        <div class="result-footer"><span id="result-footer-text">Build locally. Keep the code.</span><button data-action="history">Run history</button></div>
+      </section>
+    </div>
+    <section class="inspector" id="inspector" aria-label="Selected block"></section>
+    <div class="workbench-footer"><span>Robinhood Chain <b class="rh-dot" aria-hidden="true"></b> Mainnet 4663</span><span>ETH planning · public network reads.</span><button data-action="send-to-build">Add tool to app</button><button data-action="reset">Reset this graph</button></div>
+  </div>
+</main>
+<footer class="page-footer"><a class="footer-brand" href="#" aria-label="NODRA home"><img src="assets/nodra-mark.svg" alt="" width="27" height="27"><span>NODRA</span></a><p>Ideas into working apps. Built for Robinhood Chain.</p><a href="/share?example=eth-budget">Try an app ↗</a><a href="/docs">Docs &amp; verification</a><a href="/support">Support</a><button data-action="about">About the builder</button></footer>
+<dialog id="modal"><div class="modal-heading"><h2 id="modal-title"></h2><button class="icon-button" data-action="close-modal" aria-label="Close dialog"></button></div><div id="modal-content"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="project-file" accept=".json,application/json" hidden>
+</body></html>

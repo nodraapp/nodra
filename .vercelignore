@@ -1,0 +1,12 @@
+.env*
+.git
+.sites-runtime
+.openai/uploads
+outputs
+qa
+dist
+public
+node_modules
+*.log
+*.sqlite*
+.DS_Store
