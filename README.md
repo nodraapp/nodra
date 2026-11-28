@@ -2,7 +2,7 @@
 
 **Ideas into working apps.**
 
-[Open NODRA](https://www.nodraapp.xyz) · [Build an app](https://www.nodraapp.xyz/build) · [Try a three-screen app](https://www.nodraapp.xyz/share?example=eth-budget) · [Docs](https://www.nodraapp.xyz/docs)
+[Open NODRA](https://www.nodraapp.xyz) · [Build an app](https://www.nodraapp.xyz/build) · [Try a three-screen app](https://www.nodraapp.xyz/share?example=eth-budget) · [Docs](https://www.nodraapp.xyz/docs) · [X](https://x.com/nodraapp)
 
 <img src="client/assets/nodra-hero-c.png" alt="NODRA hand holding a workflow crystal" width="100%">
 

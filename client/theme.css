@@ -36,3 +36,6 @@ html[data-theme=dark] .screen-select .start-tag{background:#3b5422;color:#e3f6b8
 html[data-theme=dark] .ai-build-status{color:#ffc7a7}
 html[data-theme=dark] .describe-view #description-message.success{color:#c8ee94}
 @media(max-width:760px){.header-end{gap:9px}.theme-toggle{flex-basis:34px;width:34px;height:34px;min-height:34px}.build-header{gap:12px}.build-header nav{gap:1px}.build-header nav a,.build-header nav button{padding-inline:7px}}
+
+/* Product links share the existing footer palette in both themes. */
+.page-footer{flex-wrap:wrap}.nodra-community{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.nodra-community a{display:inline-flex;align-items:center;min-height:40px;font-size:14px;white-space:nowrap;text-underline-offset:4px}.nodra-community a:hover{text-decoration:underline}.project-ticker{display:inline-flex;align-items:center;padding:6px 9px;border:1px solid var(--line);border-radius:5px;font-size:14px;font-weight:600;letter-spacing:.02em;color:var(--ink)}@media(max-width:760px){.page-footer .nodra-community{margin-top:10px}.build-footer .nodra-community{flex-basis:100%}}
