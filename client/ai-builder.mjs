@@ -66,7 +66,7 @@ export function createAiBuilder({getProject,persist,onBuild,onRestore,toast}){
     try{
       const body=JSON.stringify(payload);const data=await request('/api/builds',{method:'POST',body,keepalive:body.length<60000});
       accept(p,data);if(active.has(data.status)){polling.set(id,setTimeout(()=>poll(p),1500));render();}
-      if(!repair)document.querySelector('#description-input').value='';
+      if(!repair){p.descriptionDraft='';if(p===getProject())document.querySelector('#description-input').value='';persist();}
     }catch(e){
       if(e.status&&e.status<500){p.pendingBuild.status='failed';p.pendingBuild.error=e.message;}
       else{p.pendingBuild.error='The request is saved. Checking its status without creating another build.';polling.set(id,setTimeout(()=>poll(p),2000));}

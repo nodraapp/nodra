@@ -2,7 +2,7 @@
 
 **Ideas into working apps.**
 
-[Open NODRA](https://www.nodraapp.xyz) · [Build an app](https://www.nodraapp.xyz/build) · [Try a three-screen app](https://www.nodraapp.xyz/share?example=eth-budget) · [Docs](https://www.nodraapp.xyz/docs) · [X](https://x.com/nodraapp)
+[Open NODRA](https://www.nodraapp.xyz) · [Workspace](https://www.nodraapp.xyz/workspace) · [Build an app](https://www.nodraapp.xyz/build) · [Try a three-screen app](https://www.nodraapp.xyz/share?example=eth-budget) · [Docs](https://www.nodraapp.xyz/docs) · [X](https://x.com/nodraapp)
 
 <img src="client/assets/nodra-hero-c.png" alt="NODRA hand holding a workflow crystal" width="100%">
 
@@ -29,7 +29,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open http://127.0.0.1:8768 and /build.html. This loopback-only preview uses SQLite and a local development identity. Graph tools, app assembly, editing and exports work without a model key. Set your own OPENAI_API_KEY in the ignored .env.local to enable AI generation.
+Open http://127.0.0.1:8768 for the homepage, /workspace for the editor, or /build for connected apps. This loopback-only preview uses SQLite and a local development identity. Graph tools, app assembly, editing and exports work without a model key. Set your own OPENAI_API_KEY in the ignored .env.local to enable AI generation.
 
 ```sh
 npm run check

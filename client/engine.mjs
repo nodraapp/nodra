@@ -150,7 +150,7 @@ export async function readNetwork(key,signal){
 export function compileGraph(nodes,{networkAdapter=false}={}){
   const e=validateGraph(nodes);if(e.errors.length)return '// Fix the graph before building code.\n// '+e.errors.join('\n// ');
   const start=nodes.find(n=>n.type==='start');
-  let code='// Nodecraft RH - exported JavaScript\n// Browser calculations only; no payments or signatures.\n';
+  let code='// NODRA - exported JavaScript\n// Browser calculations only; no payments or signatures.\n';
   if(nodes.some(n=>n.type==='calculate'||n.type==='condition'||n.type==='repeat'))code+='\n'+expression.toString()+'\n';
   if(nodes.some(n=>n.type==='schedule'))code+='\n'+planBudget.toString()+'\n';
   if(nodes.some(n=>n.type==='network'))code+=networkAdapter?'\nconst readNetwork = network => window.nodra.readNetwork(network);\n':'\nconst NETWORKS = '+JSON.stringify(NETWORKS,null,2)+';\n'+readNetwork.toString()+'\n';

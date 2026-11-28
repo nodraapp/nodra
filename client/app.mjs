@@ -25,7 +25,8 @@ const icons={
 for(const [action,svg]of Object.entries(icons))document.querySelectorAll('[data-action="'+action+'"]').forEach(el=>el.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true">'+svg+'</svg>');
 let store;
 try{store=JSON.parse(localStorage.getItem(STORE));if(!store||store.version!==1||!Array.isArray(store.projects)||!store.projects.length)store=null;}catch{}
-if(!store){const first=createTemplate('budget');store={version:1,currentId:first.id,projects:[first],archived:[]};}
+const firstWorkspaceVisit=!store;
+if(!store){const first=createTemplate('blank');store={version:1,currentId:first.id,projects:[first],archived:[]};}
 store.archived??=[];
 let project=store.projects.find(p=>p.id===store.currentId)||store.projects[0];
 let selected=project.nodes.find(n=>n.type==='budget')?.id||project.nodes[0].id;
@@ -170,7 +171,8 @@ function renderSource(){
 }
 function setMode(value){
   if(!['diagram','blocks','sketch','describe','code'].includes(value))return;
-  mode=value;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.mode===mode)));
+  mode=value;document.querySelectorAll('[data-mode]').forEach(b=>{const selected=b.dataset.mode===mode;b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;});
+  const guidance=$('#mode-guidance');if(guidance)guidance.textContent={describe:'Describe the inputs and result you want. Generate a first version when you’re ready.',diagram:'Connect your blocks, select one to edit, then Run or step through the logic.',blocks:'Edit the same graph as a list. Each block passes its result to the next.',sketch:'Sketch your layout or logic as notes. You can keep the drawing as a PNG.',code:'Edit the source directly, then Run to try your changes.'}[mode];
   document.querySelectorAll('.mode-view').forEach(el=>el.hidden=el.id!==mode+'-view');
   if(mode==='code')renderCodeEditor();
   renderSource();aiBuilder?.resume();
@@ -184,6 +186,7 @@ function setOutput(value){
 }
 function renderAll(){
   $('#project-name').value=project.name;
+  $('#description-input').value=project.descriptionDraft||'';
   $('#result-footer-text').textContent=project.resultAt?'Result from '+time(project.resultAt):'Build locally. Keep the code.';
   renderGraph();renderBlocks();renderInspector();renderSource();setMode(mode);setOutput(outputTab);renderSummary();
 }
@@ -435,7 +438,7 @@ document.addEventListener('click',async e=>{
   if(el.dataset.mode){setMode(el.dataset.mode);return;}
   if(el.dataset.outputTab){setOutput(el.dataset.outputTab);return;}
   if(el.dataset.add){addBlock(el.dataset.add);return;}
-  if(el.dataset.prompt){$('#description-input').value=el.dataset.prompt;$('#description-message').textContent='';return;}
+  if(el.dataset.prompt){project.descriptionDraft=el.dataset.prompt;$('#description-input').value=project.descriptionDraft;$('#description-message').textContent='';saveSoon();return;}
   const action=el.dataset.action;
   if(action==='templates')openTemplates();
   else if(action==='send-to-build'){if(!project.artifact&&!checkGraph()){toast('Fix the graph before adding it to an app.');return;}persist(true);location.href='build.html?tool='+encodeURIComponent(project.id);}
@@ -494,6 +497,7 @@ $('#inspector').addEventListener('change',e=>{
   if(e.target.dataset.link){n[e.target.dataset.link]=e.target.value||null;pendingConnection=null;dirty();renderGraph();checkGraph(true);}
 });
 $('#project-name').addEventListener('input',e=>{project.name=e.target.value||'Untitled idea';saveSoon();});
+$('#description-input').addEventListener('input',e=>{project.descriptionDraft=e.target.value.slice(0,6000);saveSoon();});
 $('#code-editor').addEventListener('input',e=>{if(run)stopRun(false);if(project.artifact)project.artifact[artifactCodeTab]=e.target.value;else project.code=e.target.value;project.resultStale=!!project.result;renderSource();saveSoon();});
 $('#code-editor').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const t=e.target,a=t.selectionStart,b=t.selectionEnd;t.setRangeText('  ',a,b,'end');if(project.artifact)project.artifact[artifactCodeTab]=t.value;else project.code=t.value;saveSoon();}});
 document.addEventListener('keydown',e=>{
@@ -541,5 +545,25 @@ window.addEventListener('pagehide',()=>{clearTimeout(saveTimer);persist();stopRu
 project.sketch??=[];project.history??=[];project.code||=compileGraph(project.nodes);
 aiBuilder=createAiBuilder({getProject:()=>project,persist:()=>persist(),onBuild:receiveBuild,onRestore:restoreArtifact,toast});
 renderAll();persist();aiBuilder.refresh();aiBuilder.resume();
+const entryParams=new URLSearchParams(location.search);
+if(entryParams.has('idea')){
+  try{
+    const idea=JSON.parse(sessionStorage.getItem('nodra-idea-handoff'));
+    if(typeof idea?.prompt==='string'&&idea.prompt.trim()&&Number.isFinite(idea.createdAt)&&Date.now()-idea.createdAt>=0&&Date.now()-idea.createdAt<3600000){
+      if(firstWorkspaceVisit||newProject('blank')){
+        setMode('describe');project.descriptionDraft=idea.prompt.trim().slice(0,6000);$('#description-input').value=project.descriptionDraft;persist();
+        sessionStorage.removeItem('nodra-idea-handoff');toast('Your idea is ready. Choose Generate tool when you’re ready.');
+      }
+    }
+  }catch{toast('Open a new tool and paste your idea to continue.');}
+}else if(['network','budget','counter'].includes(entryParams.get('template')))newProject(entryParams.get('template'));
+else if(['describe','diagram','blocks','sketch','code'].includes(entryParams.get('mode')))setMode(entryParams.get('mode'));
+if(entryParams.has('idea')||entryParams.has('template')||entryParams.has('mode'))history.replaceState(null,'',location.pathname);
+$('.mode-tabs').addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  const tabs=[...document.querySelectorAll('[data-mode]')],index=tabs.indexOf(document.activeElement);if(index<0)return;
+  e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?tabs.length-1:(index+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+  setMode(tabs[next].dataset.mode);tabs[next].focus();
+});
 
 window.dispatchEvent(new Event('nodra-ready'));
