@@ -2,7 +2,7 @@
 
 **Ideas into working apps.**
 
-[Open NODRA](https://www.nodraapp.xyz) · [Workspace](https://www.nodraapp.xyz/workspace) · [Build an app](https://www.nodraapp.xyz/build) · [Try a three-screen app](https://www.nodraapp.xyz/share?example=eth-budget) · [Docs](https://www.nodraapp.xyz/docs) · [X](https://x.com/nodraapp)
+[Open NODRA](https://www.nodraapp.xyz) · [App gallery](https://www.nodraapp.xyz/gallery) · [Workspace](https://www.nodraapp.xyz/workspace) · [Build an app](https://www.nodraapp.xyz/build) · [Docs](https://www.nodraapp.xyz/docs) · [X](https://x.com/nodraapp)
 
 <img src="client/assets/nodra-hero-c.png" alt="NODRA hand holding a workflow crystal" width="100%">
 
@@ -14,6 +14,7 @@ Describe a tool, edit its HTML/CSS/JavaScript, connect screens and run the compl
 - **Build a flow:** up to 12 screens, a start screen, button transitions, shared app state and navigation history.
 - **Run and keep:** isolated previews, source versions, JSON project export and a standalone HTML app export.
 - **Save and publish:** private account apps, optional public snapshots, archive, independent copies, Trash and version restore.
+- **Gallery and Remix:** four working apps with connected screens. Try a budget planner, workshop calculator, task board or CSV explorer, then edit and save an independent copy without an AI request.
 - **Account recovery:** email/password sign-in, guest-app transfer and a downloadable one-use Recovery Kit.
 - **Fix deliberately:** visible runtime errors and an explicit Fix with AI action. Reload retrieves the saved request; it does not submit another build.
 - **RH tools:** chain identity, block and gas reads, plus ETH budget calculations.

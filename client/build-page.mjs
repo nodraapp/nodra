@@ -5,6 +5,8 @@ import {projectTool} from './graph-tool.mjs';
 import {storageKey} from './platform.mjs';
 import {setupPublication} from './publication.mjs';
 import {setupAppManager} from './app-manager.mjs';
+import {galleryApp,remixApp} from '../shared/gallery-apps.mjs';
+import {REMIX_HANDOFF,readRemixHandoff} from './remix.mjs';
 const $=s=>document.querySelector(s),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY=storageKey('nodra-apps-v1'),TOOLS=storageKey('nodecraft-rh-workspace-v1');
 let saved;try{saved=JSON.parse(localStorage.getItem(KEY));}catch{}
@@ -15,8 +17,9 @@ const current=()=>entry.app.screens.find(s=>s.id===selected)||entry.app.screens[
 function toast(message){$('#build-toast').textContent=message;$('#build-toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#build-toast').classList.remove('visible'),4200);}
 function persist(changed=false){
  if(changed){entry.autoResume=false;entry.dirty=true;entry.app.updatedAt=Date.now();$('#app-draft-status').textContent=runtime?'Draft changed':'Draft';}
- try{localStorage.setItem(KEY,JSON.stringify({version:1,currentId:entry.app.id,entries}));$('#save-app-status').textContent=entry.dirty?'Browser draft / not saved privately':entry.revision?'Saved privately / version '+entry.revision:'Saved in this browser';}catch{$('#save-app-status').textContent='Storage full. Export JSON to keep your work.';}
+ let stored=true;try{localStorage.setItem(KEY,JSON.stringify({version:1,currentId:entry.app.id,entries}));$('#save-app-status').textContent=entry.dirty?'Browser draft / not saved privately':entry.revision?'Saved privately / version '+entry.revision:'Saved in this browser';}catch{stored=false;$('#save-app-status').textContent='Storage full. Export JSON to keep your work.';}
  $('#open-app').disabled=!entry.revision;
+ return stored;
 }
 function changed(){persist(true);clearTimeout(saveTimer);saveTimer=setTimeout(()=>{renderList();renderPicker();},250);}
 function report(errors=[],warnings=[]){const el=$('#build-report');el.hidden=!errors.length&&!warnings.length;el.classList.toggle('error',!!errors.length);el.textContent=[...errors,...warnings.map(x=>'Note: '+x)].join('\n');}
@@ -107,7 +110,19 @@ window.addEventListener('pagehide',()=>{clearTimeout(saveTimer);persist();runtim
 setupPublication({getEntry:()=>entry,save,api,toast});
 setupAppManager({api,getEntries:()=>entries,saveEntry:save,refresh:refreshCloud,toast,open:async(id,local)=>{if(local){stop();entry=entries.find(e=>e.app.id===id);selected=entry.app.screens[0].id;render();}else await loadPrivate(id);},removeLocal:id=>{const index=entries.findIndex(e=>e.app.id===id);if(index<0)return;const wasCurrent=entries[index]===entry;if(wasCurrent)stop();entries.splice(index,1);if(wasCurrent){entry=entries[0]||{app:starterApp(),revision:0,dirty:true};if(!entries.length)entries.push(entry);selected=entry.app.screens[0].id;render();}persist();}});
 render();refreshCloud();
-const toolId=new URL(location.href).searchParams.get('tool');if(toolId)try{addTool(toolId);}catch(e){toast(e.message);}finally{history.replaceState(null,'',location.pathname);}
-if(!saved&&!toolId)run();else if(entry.autoResume&&!toolId)run(null,true);
+const params=new URL(location.href).searchParams,example=params.get('example'),remix=params.get('remix'),toolId=params.get('tool');
+if(example||remix)try{
+ const app=example?remixApp(galleryApp(example)):normalizeApp(readRemixHandoff(remix,sessionStorage.getItem(REMIX_HANDOFF)));
+ // A successful handoff is consumed only after its separate draft is persisted.
+ const existing=entries.find(e=>e.app.id===app.id);
+ if(existing){stop();entry=existing;selected=app.screens[0].id;render();}else newEntry(app);
+ if(persist()){
+  if(remix)sessionStorage.removeItem(REMIX_HANDOFF);
+  history.replaceState(null,'',location.pathname);
+  toast('Your remix is ready. Edit the screens, run the app, then save your version.');
+ }else report(['Your remix is open in memory. Save privately or export JSON before leaving.']);
+}catch(e){report([e.message]);toast(e.message);}
+if(toolId)try{addTool(toolId);}catch(e){toast(e.message);}finally{history.replaceState(null,'',location.pathname);}
+if(!example&&!remix&&!toolId){if(!saved)run();else if(entry.autoResume)run(null,true);}
 
 window.dispatchEvent(new Event('nodra-ready'));

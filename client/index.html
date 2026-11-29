@@ -27,13 +27,14 @@
   <link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="home.css">
   <script type="module" src="theme.mjs"></script>
   <script type="module" src="home.mjs"></script>
+  <link rel="stylesheet" href="gallery.css"><script type="module" src="gallery-page.mjs"></script>
   <script type="module" src="hero-crystal.mjs?v=1"></script>
-</head>
+<link rel="stylesheet" href="token.css"><script type="module" src="token-links.mjs"></script></head>
 <body class="home-page">
 <a class="skip-link" href="#start">Skip to start building</a>
 <header class="topbar home-header">
  <a href="/" class="brand" aria-label="NODRA home"><img src="assets/nodra-mark-light.svg" width="38" height="38" alt=""><span>NODRA</span></a>
- <nav aria-label="Main navigation"><a href="#possibilities">Explore</a><a href="/workspace">Workspace</a><a href="/build">Build</a><a href="/docs">Docs</a></nav>
+ <nav aria-label="Main navigation"><a href="/gallery">Gallery</a><a href="/workspace">Workspace</a><a href="/build">Build</a><a href="/docs">Docs</a></nav>
  <div class="header-end"><a class="home-open" href="/workspace">Open workspace</a></div>
 </header>
 <div class="network-bar"><span class="chain-mark" aria-hidden="true">R</span><span>Built for Robinhood Chain</span><span class="chain-meta">ETH gas / chain 4663</span><a href="https://github.com/nodraapp/nodra" target="_blank" rel="noopener noreferrer">Explore the source</a></div>
@@ -71,13 +72,11 @@
   <form id="idea-form" class="idea-form"><label for="home-prompt">Describe your idea</label><textarea id="home-prompt" name="idea" rows="4" maxlength="6000" required placeholder="A workshop cost calculator. Enter the venue cost, materials and number of people. Show the total and cost per person."></textarea><div class="idea-presets"><button type="button" data-idea="workshop">Cost calculator</button><button type="button" data-idea="tasks">Task board</button><button type="button" data-idea="csv">CSV analyzer</button></div><div class="idea-submit"><button type="submit" class="button lime">Start building</button><a href="/workspace">Resume your workspace</a></div><p id="idea-feedback" class="idea-hint" role="status">Your idea opens in Workspace. You choose when to generate.</p></form>
  </section>
  <section class="home-section examples-section" aria-labelledby="examples-heading">
-  <div class="section-heading"><div><p class="section-intro">A little inspiration</p><h2 id="examples-heading">See an idea work.</h2></div><a class="plain-link" href="/build">Connect your own screens</a></div>
-  <div class="examples-grid">
-   <article class="budget-example"><div class="example-heading"><span class="example-symbol" aria-hidden="true">◇</span><span>A three-screen app</span></div><h3>A little structure<br> for your ETH.</h3><p>Set a budget, split it into planned runs, and keep the summary.</p><div class="sample-plan" aria-hidden="true"><span><small>Budget</small><strong>0.6 ETH</strong></span><span><small>Runs</small><strong>30</strong></span><span><small>Per run</small><strong>0.02 ETH</strong></span></div><a class="button" href="/share?example=eth-budget">Try the app</a></article>
-   <article class="network-example"><div class="example-heading"><span class="example-symbol" aria-hidden="true">R</span><span>Robinhood Chain</span></div><h3>Put a network read<br> to good use.</h3><p>Read the chain ID, latest block and ETH gas price. Bring the tool into an app of your own.</p><div class="network-example-art" aria-hidden="true"><span>Robinhood Chain</span><strong>4663</strong><span class="network-example-tag">Native gas · ETH</span></div><a class="button" href="/workspace?template=network">Open the network tool</a></article>
-  </div>
+  <div class="section-heading"><div><p class="section-intro">A little inspiration</p><h2 id="examples-heading">See an idea work.</h2></div><a class="plain-link" href="/gallery">Explore the gallery</a></div>
+  <div id="gallery-grid" class="gallery-grid" aria-label="Apps you can remix"></div>
  </section>
  <section class="home-section ownership-section" aria-labelledby="ownership-heading"><div><p class="section-intro">Room to keep building</p><h2 id="ownership-heading">Your idea.<br> Your next version.</h2></div><div class="ownership-copy"><p>Keep a private saved version, publish a link when you’re ready, or take your app with you as HTML. Export the editable JSON and come back to build the next version.</p><div class="ownership-links"><a href="/docs#saving">Saving &amp; exports</a><a href="https://github.com/nodraapp/nodra" target="_blank" rel="noopener noreferrer">Explore the code on GitHub</a></div></div></section>
+ <section id="ndra" class="home-section token-section" aria-labelledby="token-heading"><div><p class="section-intro">NODRA on Robinhood Chain</p><h2 id="token-heading">Meet $NDRA.</h2><p>The project token. Official contract, Pons page and the published burn transaction, in one place.</p></div><div class="token-details"><div class="token-address"><code data-token-contract>0xf95010c7f270e20c15273a144339bb9602449ea0</code><button type="button" data-copy-ca aria-label="Copy NDRA contract address">Copy CA</button></div><div class="token-actions"><a data-token-pons href="https://ponsfamily.com/launchpad/0xf95010c7f270e20c15273a144339bb9602449ea0" target="_blank" rel="noopener noreferrer">View $NDRA on Pons</a><a data-token-burn href="https://robin.etherscan.io/tx/0x1954ef7cd6b679abbe65cf1976bf41d1c0f4679ce120ead87a5b11886de782c0" target="_blank" rel="noopener noreferrer">View burn transaction</a></div></div></section>
  <section class="closing-section"><img src="assets/nodra-mark-light.svg" width="64" height="64" alt="" loading="lazy"><h2>Give that idea a little room.</h2><a class="button lime" href="#start">Make something with NODRA</a></section>
 </main>
 <footer class="page-footer"><a class="footer-brand" href="/" aria-label="NODRA home"><img src="assets/nodra-mark.svg" alt="" width="27" height="27"><span>NODRA</span></a><p>Ideas into working apps. Built for Robinhood Chain.</p><a href="/share?example=eth-budget">Try an app</a><a href="/docs">Docs &amp; verification</a><a href="/support">Support</a><a href="/workspace">Workspace</a><nav class="nodra-community" aria-label="NODRA community"><a href="https://github.com/nodraapp/nodra" target="_blank" rel="noopener noreferrer" aria-label="NODRA source on GitHub">GitHub</a><a href="https://x.com/nodraapp" target="_blank" rel="noopener noreferrer" aria-label="NODRA on X (@nodraapp)">X</a><span class="project-ticker" aria-label="Project token ticker NDRA">$NDRA</span></nav></footer>
