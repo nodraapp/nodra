@@ -1,3 +1,4 @@
+export const galleryCategories=Object.freeze(['Robinhood Chain','Everyday tools','Data tools']);
 export const gallery=Object.freeze([
  {id:'eth-budget',name:'ETH Budget Journey',category:'Robinhood Chain',kind:'budget',description:'Set an ETH budget, split it across planned runs, and keep a clear summary.',screens:3,features:['ETH inputs','Shared state','Budget summary']},
  {id:'workshop',name:'Workshop Cost Planner',category:'Everyday tools',kind:'workshop',description:'Bring venue, materials and people into one plan. See the total and cost per person.',screens:3,features:['Editable costs','Input validation','Cost breakdown']},

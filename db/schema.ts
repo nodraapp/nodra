@@ -13,8 +13,9 @@ export const publications=sqliteTable('public_apps',{
   id:text('id').primaryKey(),owner:text('owner').notNull(),appId:text('app_id').notNull(),
   name:text('name').notNull(),payload:text('payload').notNull(),revision:integer('revision').notNull(),
   sourceRevision:integer('source_revision').notNull(),includeStartingData:integer('include_starting_data').notNull().default(0),
-  publishedAt:integer('published_at').notNull(),updatedAt:integer('updated_at').notNull()
-},t=>[uniqueIndex('public_apps_owner_app').on(t.owner,t.appId)]);
+  publishedAt:integer('published_at').notNull(),updatedAt:integer('updated_at').notNull(),
+  galleryListedAt:integer('gallery_listed_at'),galleryDescription:text('gallery_description').notNull().default(''),galleryCategory:text('gallery_category').notNull().default('Everyday tools'),galleryScreens:integer('gallery_screens').notNull().default(0)
+},t=>[uniqueIndex('public_apps_owner_app').on(t.owner,t.appId),index('public_apps_gallery_order').on(t.galleryListedAt,t.id)]);
 export const versions=sqliteTable('app_versions',{owner:text('owner').notNull(),appId:text('app_id').notNull(),revision:integer('revision').notNull(),payload:text('payload').notNull(),savedAt:integer('saved_at').notNull()},t=>[primaryKey({columns:[t.owner,t.appId,t.revision]})]);
 export const limits=sqliteTable('request_limits',{id:text('id').primaryKey(),count:integer('count').notNull(),resetAt:integer('reset_at').notNull()});
 export const recovery=sqliteTable('account_recovery',{owner:text('owner').primaryKey(),tokenHash:text('token_hash').notNull(),createdAt:integer('created_at').notNull(),usedAt:integer('used_at')});

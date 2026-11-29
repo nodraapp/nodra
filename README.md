@@ -14,7 +14,7 @@ Describe a tool, edit its HTML/CSS/JavaScript, connect screens and run the compl
 - **Build a flow:** up to 12 screens, a start screen, button transitions, shared app state and navigation history.
 - **Run and keep:** isolated previews, source versions, JSON project export and a standalone HTML app export.
 - **Save and publish:** private account apps, optional public snapshots, archive, independent copies, Trash and version restore.
-- **Gallery and Remix:** four working apps with connected screens. Try a budget planner, workshop calculator, task board or CSV explorer, then edit and save an independent copy without an AI request.
+- **Gallery and Remix:** four working apps with connected screens. Try a budget planner, workshop calculator, task board or CSV explorer, then edit and save an independent copy without an AI request. Opt in to the public gallery to let other visitors discover, run and remix your published app.
 - **Account recovery:** email/password sign-in, guest-app transfer and a downloadable one-use Recovery Kit.
 - **Fix deliberately:** visible runtime errors and an explicit Fix with AI action. Reload retrieves the saved request; it does not submit another build.
 - **RH tools:** chain identity, block and gas reads, plus ETH budget calculations.

@@ -18,6 +18,11 @@ CREATE TABLE IF NOT EXISTS public_apps (
  published_at DOUBLE PRECISION NOT NULL,updated_at DOUBLE PRECISION NOT NULL
 );
 CREATE UNIQUE INDEX IF NOT EXISTS public_apps_owner_app ON public_apps(owner,app_id);
+ALTER TABLE public_apps ADD COLUMN IF NOT EXISTS gallery_listed_at DOUBLE PRECISION;
+ALTER TABLE public_apps ADD COLUMN IF NOT EXISTS gallery_description TEXT NOT NULL DEFAULT '';
+ALTER TABLE public_apps ADD COLUMN IF NOT EXISTS gallery_category TEXT NOT NULL DEFAULT 'Everyday tools';
+ALTER TABLE public_apps ADD COLUMN IF NOT EXISTS gallery_screens INTEGER NOT NULL DEFAULT 0;
+CREATE INDEX IF NOT EXISTS public_apps_gallery_order ON public_apps(gallery_listed_at,id);
 
 ALTER TABLE ai_builds ADD COLUMN IF NOT EXISTS candidate TEXT;
 ALTER TABLE ai_builds ADD COLUMN IF NOT EXISTS requester_key TEXT;
