@@ -32,6 +32,7 @@ async function load(more=false){
  try{
   const query=new URLSearchParams({limit:'12',category,q:(search?.value||'').trim().slice(0,80)});if(more&&nextCursor)query.set('before',nextCursor);if(authorId)query.set('author',authorId);
   const response=await fetch('/api/public/gallery?'+query,{credentials:'omit',cache:'no-store',signal:controller.signal}),data=await response.json();if(!response.ok)throw Error(data.error||'Community apps could not be loaded.');if(turn!==sequence)return;
+  const totals=document.querySelector('#gallery-totals');if(totals&&data.stats)totals.textContent='4 NODRA starters · '+data.stats.communityApps+' community app'+(data.stats.communityApps===1?'':'s')+' · '+data.stats.communityMakers+' publishing maker'+(data.stats.communityMakers===1?'':'s');
   const entries=(data.apps||[]).filter(x=>/^[a-f0-9-]{36}$/.test(x.id)&&typeof x.name==='string'&&typeof x.description==='string').map(x=>({...x,screens:Math.max(1,Math.min(12,Number(x.screens)||1)),community:true}));
   community=more?[...community,...entries.filter(x=>!community.some(old=>old.id===x.id))]:entries;nextCursor=data.nextCursor||null;if(networkStatus)networkStatus.textContent='';
  }catch(e){if(turn!==sequence||e.name==='AbortError')return;if(networkStatus){networkStatus.textContent=authorId?'This author’s apps could not be loaded. ':'Community apps could not be loaded. NODRA starters are still available. ';const retry=element('button','','Try again');retry.addEventListener('click',()=>load(more));networkStatus.append(retry);}}

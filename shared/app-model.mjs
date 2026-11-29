@@ -1,4 +1,5 @@
 import {validateArtifact} from './guard.mjs';
+import {normalizeGrant} from './app-licenses.mjs';
 const clone=value=>JSON.parse(JSON.stringify(value));
 const identifier=/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/;
 const id=value=>{if(typeof value!=='string'||!identifier.test(value))throw Error('A screen or app ID is invalid.');return value;};
@@ -14,6 +15,8 @@ export function normalizeApp(input){
   });
   if(new Set(screens.map(s=>s.id)).size!==screens.length)throw Error('Screen IDs must be unique.');
   const app={schema:'nodra.app.v1',id:id(input.id),name:text(input.name)||'Untitled app',start:text(input.start),screens,sharedState:state(input.sharedState),updatedAt:Number(input.updatedAt)||Date.now()};
+  if(input.license)app.license=normalizeGrant(input.license);
+  if(input.attributions){if(!Array.isArray(input.attributions)||input.attributions.length>24)throw Error('Keep up to 24 upstream license notices.');app.attributions=input.attributions.map(normalizeGrant);}
   if(input.runState){
     const r=input.runState;
     app.runState={current:text(r.current),history:Array.isArray(r.history)?r.history.slice(-50).map(x=>text(x)):[],sharedState:state(r.sharedState),screenStates:Object.fromEntries(screens.map(s=>[s.id,state(r.screenStates?.[s.id]??s.state)]))};

@@ -1,16 +1,16 @@
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const active=new Set(['submitting','queued','running']);
 export function createAiBuilder({getProject,persist,onBuild,onRestore,toast}){
-  let health=null;const polling=new Map();
+  let health=null,cooldownRefresh;const polling=new Map();
   async function request(path,options={}){const r=await fetch(path,{...options,headers:{'content-type':'application/json',...options.headers}});let data;try{data=await r.json();}catch{throw new Error('The builder is unavailable. Your saved request is unchanged.');}if(!r.ok){const e=new Error(data.error||'The request failed.');e.status=r.status;throw e;}return data;}
-  async function refresh(){try{health=await request('/api/ai/status');}catch(e){health={error:e.message};}render();}
+  async function refresh(){clearTimeout(cooldownRefresh);try{health=await request('/api/ai/status');if(health.cooldownUntil>Date.now())cooldownRefresh=setTimeout(refresh,health.cooldownUntil-Date.now()+100);}catch(e){health={error:e.message};}render();}
   function render(){
     const p=getProject(),pending=p.pendingBuild,busy=pending&&active.has(pending.status);
     const provider=document.querySelector('#ai-provider');
     provider.textContent=health?.configured?'OpenAI / '+health.model:health?.error||(health?.configured===false?'AI provider not configured':'Checking AI builder…');
     provider.classList.toggle('unavailable',!!health?.error||health?.configured===false);
-    const quota=health?.sharedQuotaAvailable===false||health?.remaining===0;
-    document.querySelector('#ai-budget').textContent=health?.configured?(quota?'The rolling 24-hour AI allowance is currently used. Check availability later; editing, running and exporting finished apps remain available.':health.remaining+' builds left / ~$'+Number(health.spentUsd).toFixed(3)+' API usage in 24 h / shared allowance $'+Number(health.sharedDailyLimitUsd||1).toFixed(0)):'AI builds use the connected API balance. Running a tool is free.';
+    const quota=health?.canCreateBuild===false||health?.sharedQuotaAvailable===false||health?.remaining===0;
+    document.querySelector('#ai-budget').textContent=health?.configured?(quota?(health.blockReasons?.[0]||'The rolling 24-hour AI allowance is currently used.')+' Editing and running finished apps remain available.':health.remaining+' builds left / ~$'+Number(health.spentUsd).toFixed(3)+' API usage in 24 h / shared allowance $'+Number(health.sharedDailyLimitUsd||1).toFixed(0)):'AI builds use the connected API balance. Running a tool is free.';
     document.querySelector('#build-ai-button').disabled=!!busy||quota||!!health?.error||health?.configured===false;
     document.querySelector('#build-ai-button').textContent=p.artifact?'Update tool':'Generate tool';
     document.querySelector('#cancel-ai-button').hidden=!busy;

@@ -55,12 +55,22 @@ export async function handleAi(request,env,fetcher=fetch){
   }
   try{
     if(url.pathname==='/api/ai/status'&&request.method==='GET'){
-      const day=Date.now()-24*60*60*1000;
-      const usage=await env.DB.prepare('SELECT COUNT(*) AS builds, COALESCE(SUM(cost_usd),0) AS spent, COALESCE(SUM(CASE WHEN status IN (\'submitting\',\'queued\',\'running\',\'uncertain\') THEN ? ELSE 0 END),0) AS reserved FROM ai_builds WHERE owner=? AND created_at>?').bind(RESERVE_USD,owner,day).first();
-      const shared=await env.DB.prepare('SELECT COALESCE(SUM(CASE WHEN status IN (\'submitting\',\'queued\',\'running\',\'uncertain\') THEN ? ELSE cost_usd END),0) AS committed FROM ai_builds WHERE created_at>?').bind(RESERVE_USD,day).first();
-      const personalLimit=env.MAX_OWNER_BUILDS||MAX_BUILDS;
-      const address=env.CLIENT_KEY?await env.DB.prepare('SELECT COUNT(*) AS count FROM ai_builds WHERE requester_key=? AND created_at>?').bind(env.CLIENT_KEY,day).first():{count:0};
-      return json({personalLimit,sharedDailyLimitUsd:SHARED_DAILY_USD,sharedQuotaAvailable:shared.committed+RESERVE_USD<=SHARED_DAILY_USD,configured:!!env.OPENAI_API_KEY,model:MODEL,builds:usage.builds,remaining:Math.max(0,Math.min(personalLimit-usage.builds,10-address.count)),spentUsd:usage.spent,reservedUsd:usage.reserved,dailyLimitUsd:DAILY_USD});
+      const now=Date.now(),day=now-86400000,active="('submitting','queued','running','uncertain')";
+      const usage=await env.DB.prepare(`SELECT COUNT(*) AS builds,COALESCE(SUM(cost_usd),0) AS spent,COALESCE(SUM(CASE WHEN status IN ${active} THEN ? ELSE 0 END),0) AS reserved,COALESCE(SUM(CASE WHEN status IN ${active} THEN ? ELSE cost_usd END),0) AS committed,COALESCE(SUM(CASE WHEN status IN ${active} THEN 1 ELSE 0 END),0) AS active,MIN(created_at) AS oldest,MAX(created_at) AS latest FROM ai_builds WHERE owner=? AND created_at>?`).bind(RESERVE_USD,RESERVE_USD,owner,day).first();
+      const shared=await env.DB.prepare(`SELECT COALESCE(SUM(CASE WHEN status IN ${active} THEN ? ELSE cost_usd END),0) AS committed,COALESCE(SUM(CASE WHEN status IN ${active} THEN ? ELSE 0 END),0) AS reserved,COALESCE(SUM(CASE WHEN status NOT IN ${active} THEN cost_usd ELSE 0 END),0) AS settled,MIN(created_at) AS oldest FROM ai_builds WHERE created_at>?`).bind(RESERVE_USD,RESERVE_USD,day).first();
+      const controls=env.ABUSE_CONTROLS===true,personalLimit=env.MAX_OWNER_BUILDS||MAX_BUILDS;
+      const address=controls?await env.DB.prepare(`SELECT COUNT(*) AS count,COALESCE(SUM(CASE WHEN status IN ${active} THEN 1 ELSE 0 END),0) AS active,MIN(created_at) AS oldest FROM ai_builds WHERE requester_key=? AND created_at>?`).bind(env.CLIENT_KEY||'',day).first():{count:0,active:0};
+      const blockReasons=[];
+      if(!env.OPENAI_API_KEY)blockReasons.push('AI provider is not configured.');
+      if(usage.builds>=personalLimit)blockReasons.push('Your rolling 24-hour request limit is used.');
+      if(usage.committed+RESERVE_USD>DAILY_USD)blockReasons.push('Your rolling 24-hour AI allowance is used.');
+      if(shared.committed+RESERVE_USD>SHARED_DAILY_USD)blockReasons.push('The shared rolling 24-hour AI allowance is used.');
+      if(controls&&usage.active>0)blockReasons.push('A saved request is still active or awaiting confirmation. Check that request before starting another.');
+      if(controls&&usage.latest>now-10000)blockReasons.push('Wait 10 seconds between new requests.');
+      if(controls&&address.count>=10)blockReasons.push('This network has reached its rolling 24-hour request limit.');
+      if(controls&&address.active>=2)blockReasons.push('Two requests are already active on this network.');
+      const recent=await env.DB.prepare('SELECT id,status,cost_usd,input_tokens,output_tokens,created_at FROM ai_builds WHERE owner=? AND created_at>? ORDER BY created_at DESC LIMIT 20').bind(owner,day).all();
+      return json({personalLimit,sharedDailyLimitUsd:SHARED_DAILY_USD,sharedQuotaAvailable:shared.committed+RESERVE_USD<=SHARED_DAILY_USD,configured:!!env.OPENAI_API_KEY,model:MODEL,builds:usage.builds,remaining:Math.max(0,Math.min(personalLimit-usage.builds,controls?10-address.count:personalLimit)),spentUsd:usage.spent,reservedUsd:usage.reserved,dailyLimitUsd:DAILY_USD,ownerCommittedUsd:usage.committed,sharedCommittedUsd:shared.committed,sharedReservedUsd:shared.reserved,sharedSettledUsd:shared.settled,sharedRemainingUsd:Math.max(0,SHARED_DAILY_USD-shared.committed),reservationPerRequestUsd:RESERVE_USD,canCreateBuild:blockReasons.length===0,blockReasons,checkedAt:now,nextPersonalReleaseAt:usage.oldest?usage.oldest+86400000:null,nextSharedReleaseAt:shared.oldest?shared.oldest+86400000:null,cooldownUntil:controls&&usage.latest>now-10000?usage.latest+10000:null,recent:recent.results.map(row=>({id:row.id,status:row.status,costUsd:row.cost_usd,inputTokens:row.input_tokens,outputTokens:row.output_tokens,createdAt:row.created_at,reservedUsd:['submitting','queued','running','uncertain'].includes(row.status)?RESERVE_USD:0}))});
     }
     const match=url.pathname.match(/^\/api\/builds\/([a-f0-9-]{36})(\/cancel|\/recheck)?$/);
     if(match){

@@ -1,3 +1,4 @@
+import {carryGrant} from '../shared/app-licenses.mjs';
 import {normalizeApp,inspectApp,starterApp,blankScreen,copyApp} from '../shared/app-model.mjs';
 import {compileApplication,mountApplication,standaloneApplication} from './app-runtime.mjs';
 import {readNetwork} from './engine.mjs';
@@ -79,7 +80,7 @@ $('#screen-source').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDe
 $('#start-screen').addEventListener('change',e=>{entry.app.start=e.target.value;changed();renderList();});
 $('#transition-list').addEventListener('input',e=>{const field=e.target.dataset.linkField;if(!field)return;const l=current().links.find(x=>x.id===e.target.closest('[data-transition]').dataset.transition);l[field]=e.target.type==='checkbox'?e.target.checked:e.target.value;changed();});
 $('#guide-open').addEventListener('click',()=>$('#build-guide').showModal());$('#guide-close').addEventListener('click',()=>$('#build-guide').close());
-$('#app-import-file').addEventListener('change',async e=>{const file=e.target.files[0];try{if(!file)return;if(file.size>1250000)throw Error('Import an app JSON file under 1.1 MB.');const app=normalizeApp(JSON.parse(await file.text()));app.id=crypto.randomUUID();app.name+=' (imported)';newEntry(app);toast('App imported as a new draft. Nothing ran automatically.');}catch(e){toast(e.message);}finally{e.target.value='';}});
+$('#app-import-file').addEventListener('change',async e=>{const file=e.target.files[0];try{if(!file)return;if(file.size>1250000)throw Error('Import an app JSON file under 1.1 MB.');const app=carryGrant(normalizeApp(JSON.parse(await file.text())));app.id=crypto.randomUUID();app.name+=' (imported)';newEntry(app);toast('App imported as a new draft. Nothing ran automatically.');}catch(e){toast(e.message);}finally{e.target.value='';}});
 function doExport(){const compiled=compileApplication(entry.app);const html=standaloneApplication(compiled);$('#export-source').value=html;$('#export-details').open=true;return html;}
 document.addEventListener('click',async e=>{
  const screen=e.target.closest('[data-screen]');if(screen){selected=screen.dataset.screen;renderList();renderEditor();return;}

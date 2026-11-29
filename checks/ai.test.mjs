@@ -64,3 +64,10 @@ test('a dynamic DOM tool can have an empty HTML fragment and be recovered withou
   const result=await (await handleAi(req('/api/builds/'+id+'/recheck','POST',{}),env,provider)).json();
   assert.equal(result.status,'completed');assert.equal(creates,0);assert.equal(reads,1);db.close();
 });
+
+test('usage reports the same reservations as the guard without provider calls or other owners data',async()=>{
+ const {db,env}=setup(),now=Date.now(),row=(owner,status,cost,created,key='network')=>db.prepare('INSERT INTO ai_builds(id,owner,project_id,status,payload,cost_usd,requester_key,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)').run(randomUUID(),owner,'p',status,'{"prompt":"private text"}',cost,key,created,created);
+ row('owner-one','completed',.02,now-20000);row('owner-one','uncertain',.03,now-15000);row('someone-private','running',.04,now-12000);row('expired','completed',.9,now-86401000);
+ let calls=0;const data=await (await handleAi(req('/api/ai/status'),{...env,ABUSE_CONTROLS:true,CLIENT_KEY:'network'},()=>{calls++;throw Error('Must not call provider');})).json();
+ assert.equal(calls,0);assert.equal(data.builds,2);assert.equal(data.reservedUsd,.1);assert.ok(Math.abs(data.ownerCommittedUsd-.12)<1e-10);assert.ok(Math.abs(data.sharedCommittedUsd-.22)<1e-10);assert.equal(data.sharedReservedUsd,.2);assert.equal(data.sharedSettledUsd,.02);assert.equal(data.canCreateBuild,false);assert.match(data.blockReasons.join(' '),/saved request/);assert.equal(data.recent.length,2);assert.doesNotMatch(JSON.stringify(data),/private text|someone-private|requester_key|provider_id/);assert.equal(data.nextSharedReleaseAt,now-20000+86400000);db.close();
+});

@@ -16,7 +16,7 @@ test('publication excludes runtime inputs and private identity, starting state i
 test('public app runs without a session, remains a snapshot, and owner can update or revoke it',async()=>{
  const {db,env}=setup(),app=starterApp(),privatePath='/api/apps/'+app.id,path=privatePath+'/publication';
  await handleApps(req(privatePath,'PUT',{app,baseRevision:0}),env);
- const result=await handlePublishing(req(path,'POST',{sourceRevision:1,basePublicationRevision:0}),env);assert.equal(result.status,200);
+ const result=await handlePublishing(req(path,'POST',{sourceRevision:1,basePublicationRevision:0,licenseId:'mit',grantConfirmed:true}),env);assert.equal(result.status,200);
  const {publication:p}=await result.json();assert.equal(p.revision,1);assert.notEqual(p.id,app.id);assert.equal(p.includeStartingData,false);
  const publicPath='/api/public/apps/'+p.id;const read=await handlePublishing(req(publicPath,'GET',null,null),env);assert.equal(read.status,200);const d=await read.json();assert.equal(d.app.screens.length,3);assert.equal(d.owner,undefined);assert.equal(d.appId,undefined);assert.equal(d.app.id,p.id);
  app.name='Private change';await handleApps(req(privatePath,'PUT',{app,baseRevision:1}),env);
@@ -28,11 +28,11 @@ test('public app runs without a session, remains a snapshot, and owner can updat
  assert.equal((await handlePublishing(req(path,'DELETE',{basePublicationRevision:2}),env)).status,200);
  assert.equal((await handlePublishing(req(publicPath,'GET',null,null),env)).status,404);
  assert.equal((await handleApps(req(privatePath),env)).status,200);
- const again=await (await handlePublishing(req(path,'POST',{sourceRevision:2,basePublicationRevision:0}),env)).json();assert.notEqual(again.publication.id,p.id);db.close();
+ const again=await (await handlePublishing(req(path,'POST',{sourceRevision:2,basePublicationRevision:0,licenseId:'mit',grantConfirmed:true}),env)).json();assert.notEqual(again.publication.id,p.id);db.close();
 });
 test('publication management is owner-only, same-origin and revision checked',async()=>{
  const {db,env}=setup(),app=starterApp(),privatePath='/api/apps/'+app.id,path=privatePath+'/publication';await handleApps(req(privatePath,'PUT',{app,baseRevision:0}),env);
- const settings={sourceRevision:1,basePublicationRevision:0};
+ const settings={sourceRevision:1,basePublicationRevision:0,licenseId:'mit',grantConfirmed:true};
  assert.equal((await handlePublishing(req(path,'GET',null,null),env)).status,401);
  assert.equal((await handlePublishing(req(path,'POST',settings,'bob'),env)).status,404);
  const foreign=req(path,'POST',settings);foreign.headers.set('origin','https://evil.test');assert.equal((await handlePublishing(foreign,env)).status,403);
@@ -42,7 +42,7 @@ test('publication management is owner-only, same-origin and revision checked',as
 });
 test('broken apps and oversized publication settings never create public snapshots',async()=>{
  const {db,env}=setup(),app=starterApp(),privatePath='/api/apps/'+app.id,path=privatePath+'/publication';app.start='missing';await handleApps(req(privatePath,'PUT',{app,baseRevision:0}),env);
- assert.equal((await handlePublishing(req(path,'POST',{sourceRevision:1,basePublicationRevision:0}),env)).status,400);
+ assert.equal((await handlePublishing(req(path,'POST',{sourceRevision:1,basePublicationRevision:0,licenseId:'mit',grantConfirmed:true}),env)).status,400);
  assert.equal((await handlePublishing(req(path,'POST',{extra:'x'.repeat(2100)}),env)).status,413);
  assert.equal((await (await handlePublishing(req(path),env)).json()).publication,null);db.close();
 });

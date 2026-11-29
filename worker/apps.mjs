@@ -1,3 +1,4 @@
+import {carryGrant} from '../shared/app-licenses.mjs';
 import {normalizeApp} from '../shared/app-model.mjs';
 const json=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'no-store'}});
 const summary=r=>({id:r.id,name:r.name,revision:r.revision,updatedAt:r.updated_at,archivedAt:r.archived_at,deletedAt:r.deleted_at});
@@ -45,7 +46,7 @@ export async function handleApps(request,env){
     if(!/^[a-f0-9-]{36}$/.test(data.newId||'')||data.newId===id)return json({error:'Choose a new copy ID.'},400);
     const existing=await db.prepare('SELECT * FROM app_projects WHERE owner=? AND id=?').bind(owner,data.newId).first();if(existing)return json(summary(existing));
     if(cap.active>=20||cap.total>=100)return json({error:'Archive an active app first. Your account holds 20 active and 100 total apps.'},429);
-    const app=normalizeApp(JSON.parse(row.payload));app.id=data.newId;app.name=(app.name+' copy').slice(0,80);delete app.runState;app.updatedAt=now;
+    const app=carryGrant(normalizeApp(JSON.parse(row.payload)));app.id=data.newId;app.name=(app.name+' copy').slice(0,80);delete app.runState;app.updatedAt=now;
     const copy={id:app.id,name:app.name,payload:JSON.stringify(app),revision:1,updated_at:now};
     const result=await db.prepare('INSERT OR IGNORE INTO app_projects(owner,id,name,payload,revision,updated_at) SELECT ?,?,?,?,1,? WHERE (SELECT COUNT(*) FROM app_projects WHERE owner=? AND archived_at IS NULL AND deleted_at IS NULL)<20 AND (SELECT COUNT(*) FROM app_projects WHERE owner=?)<100').bind(owner,app.id,app.name,copy.payload,now,owner,owner).run();if(!result.meta.changes)return json({error:'The copy changed in another tab. Refresh Manage apps.'},409);
     await version(db,owner,copy);return json(summary(copy));

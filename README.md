@@ -22,6 +22,12 @@ Describe a tool, edit its HTML/CSS/JavaScript, connect screens and run the compl
 - **RH tools:** chain identity, block and gas reads, plus ETH budget calculations.
 - **Workspace:** Diagram, Blocks, Sketch, Describe and Code, with light/dark themes and crystal motion.
 
+## License and app rights
+
+Platform code and built-in starter apps use [MIT](LICENSE). Branding and community apps are separate: see [asset notices](ASSET-LICENSE.md) and [app rights](https://www.nodraapp.xyz/app-licenses). New publications freeze MIT or NODRA Commercial Remix v1 terms with their edition; Remix and exports retain upstream notices. Existing unlicensed editions and historical purchases are not relicensed.
+
+[For makers](https://www.nodraapp.xyz/makers) · [Roadmap & releases](https://www.nodraapp.xyz/roadmap) · [AI usage](https://www.nodraapp.xyz/usage)
+
 ## Run locally
 
 Use **Node.js 24**.
@@ -39,7 +45,7 @@ npm run check
 npm run build:vercel
 ```
 
-The current suite has **55 checks**, covering graph calculations, screen connections, save conflicts, owner isolation, publishing/revocation, public author profiles, profile ownership and stable links, exact NDRA amounts, paid-source isolation, wallet challenges, unique receipts, rollback and purchased-version persistence, AI idempotency and quotas, repair, archive/Trash, version restore and backup encryption.
+The automated checks cover graph calculations, screen connections, save conflicts, owner isolation, publishing/revocation, public author profiles, profile ownership and stable links, exact NDRA amounts, paid-source isolation, wallet challenges, unique receipts, rollback and purchased-version persistence, AI idempotency and quotas, repair, archive/Trash, version restore and backup encryption.
 
 ## Deploy your own instance
 

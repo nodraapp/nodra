@@ -1,3 +1,4 @@
+import {licenseSummary} from './app-licenses.mjs';
 import {NDRA} from './token.mjs';
 export const market=Object.freeze({chainId:4663,token:NDRA.contract,decimals:18,publicationUsd:1,treasury:'0x442D1BD17645c8373baC064F2AE85c788B7b5394',commissionBps:0,quoteSeconds:600,rpc:'https://rpc.mainnet.chain.robinhood.com'});
 export const publicId=id=>/^[a-f0-9-]{36}$/.test(id||'');
@@ -14,4 +15,4 @@ export function offerFields(data,prior){
  return {mode,priceUnits:mode==='paid'?(data.priceNdra===undefined?prior?.price_units:ndraUnits(data.priceNdra)):'0'};
 }
 export const offerSummary=row=>({accessMode:row.access_mode||'free',priceNdra:ndraAmount(row.price_units),currency:'NDRA',payoutAddress:row.access_mode==='paid'?row.payout_address:null});
-export const orderSummary=row=>({id:row.id,kind:row.kind,subjectId:row.subject_id,name:row.name,amountNdra:ndraAmount(row.amount_units),amountUnits:row.amount_units,currency:'NDRA',chainId:4663,token:market.token,payer:row.payer,recipient:row.recipient,status:row.status,sendInProgress:!!row.send_lease,transaction:row.tx_hash||row.submitted_hash,createdAt:row.created_at,expiresAt:row.expires_at,paidAt:row.paid_at,quote:row.quote_payload?JSON.parse(row.quote_payload):null});
+export const orderSummary=row=>({license:row.kind==='purchase'&&row.payload?licenseSummary(JSON.parse(row.payload)):null,id:row.id,kind:row.kind,subjectId:row.subject_id,name:row.name,amountNdra:ndraAmount(row.amount_units),amountUnits:row.amount_units,currency:'NDRA',chainId:4663,token:market.token,payer:row.payer,recipient:row.recipient,status:row.status,sendInProgress:!!row.send_lease,transaction:row.tx_hash||row.submitted_hash,createdAt:row.created_at,expiresAt:row.expires_at,paidAt:row.paid_at,quote:row.quote_payload?JSON.parse(row.quote_payload):null});
