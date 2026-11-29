@@ -3,7 +3,7 @@ import path from 'node:path';
 import {randomBytes,createCipheriv,createDecipheriv,createHash,randomUUID} from 'node:crypto';
 import {gzipSync,gunzipSync} from 'node:zlib';
 import {getPool} from './postgres.mjs';
-export const BACKUP_TABLES=['user','account','session','verification','rateLimit','app_projects','app_versions','public_apps','ai_builds','account_recovery','workspace_links','support_tickets','ops_events'];
+export const BACKUP_TABLES=['user','account','session','verification','rateLimit','app_projects','app_versions','public_apps','author_profiles','author_profile_aliases','ai_builds','account_recovery','workspace_links','support_tickets','ops_events'];
 const ephemeral=new Set(['session','verification','rateLimit']);
 const quote=x=>'"'+String(x).replace(/"/g,'""')+'"';
 const stable=x=>x&&typeof x==='object'?Array.isArray(x)?x.map(stable):Object.fromEntries(Object.keys(x).sort().map(k=>[k,stable(x[k])])):x;

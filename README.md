@@ -15,6 +15,7 @@ Describe a tool, edit its HTML/CSS/JavaScript, connect screens and run the compl
 - **Run and keep:** isolated previews, source versions, JSON project export and a standalone HTML app export.
 - **Save and publish:** private account apps, optional public snapshots, archive, independent copies, Trash and version restore.
 - **Gallery and Remix:** four working apps with connected screens. Try a budget planner, workshop calculator, task board or CSV explorer, then edit and save an independent copy without an AI request. Opt in to the public gallery to let other visitors discover, run and remix your published app.
+- **Maker profiles:** a public name, bio and stable author link. Gallery cards and published apps link to the maker’s listed apps; private and link-only apps stay outside author pages.
 - **Account recovery:** email/password sign-in, guest-app transfer and a downloadable one-use Recovery Kit.
 - **Fix deliberately:** visible runtime errors and an explicit Fix with AI action. Reload retrieves the saved request; it does not submit another build.
 - **RH tools:** chain identity, block and gas reads, plus ETH budget calculations.
@@ -37,7 +38,7 @@ npm run check
 npm run build:vercel
 ```
 
-The current suite has **32 checks**, covering graph calculations, screen connections, save conflicts, owner isolation, publishing/revocation, AI idempotency and quotas, repair, archive/Trash, version restore and backup encryption.
+The current suite has **44 checks**, covering graph calculations, screen connections, save conflicts, owner isolation, publishing/revocation, public author profiles, profile ownership and stable links, AI idempotency and quotas, repair, archive/Trash, version restore and backup encryption.
 
 ## Deploy your own instance
 

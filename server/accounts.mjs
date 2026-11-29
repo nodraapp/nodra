@@ -1,6 +1,7 @@
 import {randomBytes,createHmac,timingSafeEqual} from 'node:crypto';
 import {takeLimit,rateResponse,clientKey} from './limits.mjs';
 import {getPool,postgresAdapter} from './postgres.mjs';
+import {transferAuthorProfile} from './profile-transfer.mjs';
 const json=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'no-store'}});
 const digest=token=>createHmac('sha256',process.env.BETTER_AUTH_SECRET).update('nodra-recovery:'+token).digest('hex');
 async function newKit(owner){const recoveryCode=randomBytes(32).toString('base64url');await getPool().query('INSERT INTO account_recovery(owner,token_hash,created_at,used_at) VALUES($1,$2,$3,NULL) ON CONFLICT(owner) DO UPDATE SET token_hash=EXCLUDED.token_hash,created_at=EXCLUDED.created_at,used_at=NULL',[owner,digest(recoveryCode),Date.now()]);return recoveryCode;}
@@ -11,6 +12,7 @@ export async function transferGuest({anonymousUser,newUser}){
   await client.query('BEGIN');await client.query('SELECT pg_advisory_xact_lock(46630001)');
   const apps=await client.query('SELECT id,payload FROM app_projects WHERE owner=$1',[old]);
   for(const row of apps.rows){const collision=await client.query('SELECT id FROM app_projects WHERE owner=$1 AND id=$2',[owner,row.id]);if(collision.rowCount){const id=crypto.randomUUID(),app=JSON.parse(row.payload);app.id=id;await client.query('UPDATE app_projects SET id=$1,payload=$2 WHERE owner=$3 AND id=$4',[id,JSON.stringify(app),old,row.id]);for(const table of ['public_apps','app_versions'])await client.query('UPDATE '+table+' SET app_id=$1 WHERE owner=$2 AND app_id=$3',[id,old,row.id]);}}
+  await transferAuthorProfile(client,old,owner);
   for(const table of ['app_projects','public_apps','app_versions','ai_builds','support_tickets'])await client.query('UPDATE '+table+' SET owner=$1 WHERE owner=$2',[owner,old]);
   await client.query('UPDATE app_projects SET archived_at=$1 WHERE owner=$2 AND id IN (SELECT id FROM app_projects WHERE owner=$2 AND archived_at IS NULL AND deleted_at IS NULL ORDER BY updated_at DESC OFFSET 20)',[Date.now(),owner]);
   await client.query('INSERT INTO workspace_links(source_owner,owner,created_at) VALUES($1,$2,$3) ON CONFLICT(source_owner) DO UPDATE SET owner=EXCLUDED.owner',[old,owner,Date.now()]);

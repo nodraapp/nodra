@@ -35,3 +35,7 @@ CREATE TABLE IF NOT EXISTS support_tickets (id TEXT PRIMARY KEY,owner TEXT NOT N
 CREATE TABLE IF NOT EXISTS ops_events (id TEXT PRIMARY KEY,level TEXT NOT NULL,kind TEXT NOT NULL,message TEXT NOT NULL,created_at DOUBLE PRECISION NOT NULL,acknowledged_at DOUBLE PRECISION);
 
 CREATE TABLE IF NOT EXISTS workspace_links (source_owner TEXT PRIMARY KEY,owner TEXT NOT NULL,created_at DOUBLE PRECISION NOT NULL);
+CREATE TABLE IF NOT EXISTS author_profiles (owner TEXT PRIMARY KEY,id TEXT NOT NULL,display_name TEXT NOT NULL,bio TEXT NOT NULL DEFAULT '',revision INTEGER NOT NULL DEFAULT 1,created_at DOUBLE PRECISION NOT NULL,updated_at DOUBLE PRECISION NOT NULL);
+CREATE UNIQUE INDEX IF NOT EXISTS author_profiles_public_id ON author_profiles(id);
+CREATE TABLE IF NOT EXISTS author_profile_aliases (alias_id TEXT PRIMARY KEY,author_id TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS author_aliases_target ON author_profile_aliases(author_id);

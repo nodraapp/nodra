@@ -3,6 +3,7 @@ import {getPool,postgresAdapter} from './postgres.mjs';
 import {handleApps} from '../worker/apps.mjs';
 import {handleAi} from '../worker/ai.mjs';
 import {handlePublishing} from '../worker/publishing.mjs';
+import {handleProfiles} from '../worker/profiles.mjs';
 import {handleSupport} from '../worker/support.mjs';
 import {handleAccount} from './accounts.mjs';
 import {clientKey,takeLimit,rateResponse} from './limits.mjs';
@@ -17,6 +18,7 @@ export async function handleRequest(request){
    await getPool().query('SELECT 1');
    return json({service:'NODRA',storage:'available',aiConfigured:!!process.env.OPENAI_API_KEY,checkedAt:new Date().toISOString()});
   }
+  if(url.pathname.startsWith('/api/public/authors/'))return await handleProfiles(request,env);
   if(url.pathname.startsWith('/api/public/'))return await handlePublishing(request,env);
   const auth=getAuth();
   if(url.pathname.startsWith('/api/auth/')){
@@ -35,6 +37,7 @@ export async function handleRequest(request){
   const headers=new Headers(request.headers);headers.set('oai-authenticated-user-id',session.user.id);
   const trusted=new Request(request,{headers});
   env.CLIENT_KEY=clientKey(request);env.MAX_OWNER_BUILDS=session.user.isAnonymous?2:10;env.ABUSE_CONTROLS=true;env.REPORT_EVENT=reportEvent;
+  if(url.pathname==='/api/profile')return await handleProfiles(trusted,env);
   if(url.pathname==='/api/support')return await handleSupport(trusted,env);
   if(/\/publication$/.test(url.pathname))return await handlePublishing(trusted,env);
   if(url.pathname.startsWith('/api/apps'))return await handleApps(trusted,env);

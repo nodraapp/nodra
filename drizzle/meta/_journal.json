@@ -43,6 +43,13 @@
       "when": 1795948687337,
       "tag": "0005_organic_guardian",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1795952500854,
+      "tag": "0006_breezy_nightshade",
+      "breakpoints": true
     }
   ]
 }

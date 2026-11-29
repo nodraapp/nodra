@@ -3,10 +3,12 @@ import {handleAi} from './ai.mjs';
 import {handleSupport} from './support.mjs';
 import {handleApps} from './apps.mjs';
 import {handlePublishing} from './publishing.mjs';
+import {handleProfiles} from './profiles.mjs';
 
 export default {async fetch(request,env,ctx){
   const url=new URL(request.url);
   if(url.pathname==='/api/health'&&request.method==='GET'){try{await env.DB.prepare('SELECT 1 AS ok').first();return Response.json({service:'NODRA',storage:'available',aiConfigured:!!env.OPENAI_API_KEY,checkedAt:new Date().toISOString()},{headers:{'cache-control':'no-store'}});}catch{return Response.json({error:'Storage unavailable.'},{status:503});}}
+  if(url.pathname==='/api/profile'||url.pathname.startsWith('/api/public/authors/'))return handleProfiles(request,env);
   if(url.pathname.startsWith('/api/public/')||/\/publication$/.test(url.pathname))return handlePublishing(request,env);
   if(url.pathname==='/api/support')return handleSupport(request,env);
   if(url.pathname.startsWith('/api/apps'))return handleApps(request,env);
