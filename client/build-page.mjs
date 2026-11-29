@@ -116,7 +116,7 @@ if(example||remix||published)try{
  if(published){
   if(!/^[a-f0-9-]{36}$/.test(published))throw Error('Choose a published app from the gallery.');
   $('#save-app-status').textContent='Opening shared app…';
-  const response=await fetch('/api/public/apps/'+published,{credentials:'omit',cache:'no-store'}),data=await response.json();if(!response.ok)throw Error(data.error||'This shared app is unavailable. Choose another from the gallery.');
+  const response=await fetch('/api/public/apps/'+published,{credentials:'same-origin',cache:'no-store'}),data=await response.json();if(data.requiresPurchase){location.href='/share?id='+published;throw Error('Purchase this app to unlock its editable source.');}if(!response.ok)throw Error(data.error||'This shared app is unavailable. Choose another from the gallery.');
   app=remixApp(data.app);
  }else app=example?remixApp(galleryApp(example)):normalizeApp(readRemixHandoff(remix,sessionStorage.getItem(REMIX_HANDOFF)));
  // A successful handoff is consumed only after its separate draft is persisted.

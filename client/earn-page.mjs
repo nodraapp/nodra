@@ -1,0 +1,18 @@
+import {platform} from './platform.mjs';
+import {marketApi,connectMarketWallet,checkout} from './market-client.mjs';
+import {ndraAmount} from '../shared/market.mjs';
+const $=id=>document.querySelector(id),el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;},status=$('#market-account-status');
+function empty(container,text){container.replaceChildren(el('p',text,'market-empty'));}
+function link(text,href){const a=el('a',text);a.href=href;return a;}
+function receipt(hash){const a=link('View transfer','https://robinhoodchain.blockscout.com/tx/'+hash);a.target='_blank';a.rel='noopener noreferrer';return a;}
+function row(name,detail){const r=el('div',undefined,'market-row'),body=el('div'),actions=el('div',undefined,'market-row-actions');body.append(el('h3',name),el('p',detail));r.append(body,actions);return {r,actions};}
+async function load(){
+ const data=await marketApi('account');$('#market-wallet-address').textContent=data.wallet?.address||'No wallet connected';$('#market-connect-wallet').textContent=data.wallet?'Change wallet':'Connect wallet';$('#market-account-gate').hidden=!data.needsAccount;
+ const library=$('#market-library');empty(library,'Your purchased apps will appear here. Browse the gallery to find something useful.');if(data.purchases.length){library.replaceChildren();for(const app of data.purchases){const item=row(app.name,'Purchased version '+app.revision+' · '+new Date(app.paidAt).toLocaleDateString());item.actions.append(link('Open app',app.url),link('Remix','/build?published='+app.id));library.append(item.r);}}
+ const sales=$('#market-sales');empty(sales,'Your first confirmed app sale will appear here.');if(data.sales.length){sales.replaceChildren();for(const sale of data.sales){const item=row(sale.name,sale.amountNdra+' NDRA · '+new Date(sale.paidAt).toLocaleDateString()+' · '+sale.recipient);item.actions.append(receipt(sale.transaction));sales.append(item.r);}}$('#market-earnings-total').textContent=ndraAmount(data.earningsUnits)+' NDRA';
+ const orders=$('#market-orders');empty(orders,'No payments yet. Private saving and free starter apps require no payment.');if(data.orders.length){orders.replaceChildren();for(const order of data.orders){const item=row(order.name,(order.kind==='publication'?'Publishing':'App purchase')+' · '+order.amountNdra+' NDRA · '+(order.status==='confirmed'?'Confirmed':order.transaction?'Awaiting confirmation':order.expiresAt<Date.now()?'Quote expired':'Awaiting payment'));if(order.transaction&&/^0x[a-f0-9]{64}$/.test(order.transaction))item.actions.append(receipt(order.transaction));if(order.status!=='confirmed'){const resume=el('button',order.transaction?'Check saved payment':'Open payment');resume.addEventListener('click',async()=>{try{await checkout({kind:order.kind,subjectId:order.subjectId,orderId:order.id,onPaid:load});}catch(e){status.textContent=e.message;}});item.actions.append(resume);}orders.append(item.r);}}
+ status.textContent=data.needsAccount?'Sign in before using real payments.':'Your library and payment history are up to date.';
+}
+$('#market-sign-in').addEventListener('click',()=>document.querySelector('.account-open')?.click());
+$('#market-connect-wallet').addEventListener('click',async()=>{const button=$('#market-connect-wallet');button.disabled=true;try{status.textContent='Review the wallet-link message. No tokens are sent by this step.';await connectMarketWallet();await load();}catch(e){status.textContent=e.shortMessage||e.message;}finally{button.disabled=false;}});
+if(platform.error)status.textContent='Your account could not be opened. Reload before using payments.';else load().catch(e=>{status.textContent=e.message;});

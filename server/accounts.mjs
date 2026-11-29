@@ -11,8 +11,11 @@ export async function transferGuest({anonymousUser,newUser}){
  try{
   await client.query('BEGIN');await client.query('SELECT pg_advisory_xact_lock(46630001)');
   const apps=await client.query('SELECT id,payload FROM app_projects WHERE owner=$1',[old]);
-  for(const row of apps.rows){const collision=await client.query('SELECT id FROM app_projects WHERE owner=$1 AND id=$2',[owner,row.id]);if(collision.rowCount){const id=crypto.randomUUID(),app=JSON.parse(row.payload);app.id=id;await client.query('UPDATE app_projects SET id=$1,payload=$2 WHERE owner=$3 AND id=$4',[id,JSON.stringify(app),old,row.id]);for(const table of ['public_apps','app_versions'])await client.query('UPDATE '+table+' SET app_id=$1 WHERE owner=$2 AND app_id=$3',[id,old,row.id]);}}
+  for(const row of apps.rows){const collision=await client.query('SELECT id FROM app_projects WHERE owner=$1 AND id=$2',[owner,row.id]);if(collision.rowCount){const id=crypto.randomUUID(),app=JSON.parse(row.payload);app.id=id;await client.query('UPDATE app_projects SET id=$1,payload=$2 WHERE owner=$3 AND id=$4',[id,JSON.stringify(app),old,row.id]);for(const table of ['public_apps','app_versions','market_publications'])await client.query('UPDATE '+table+' SET app_id=$1 WHERE owner=$2 AND app_id=$3',[id,old,row.id]);}}
   await transferAuthorProfile(client,old,owner);
+  // Legacy guest publications keep their already-paid/grandfathered publishing credit.
+  await client.query('INSERT INTO market_publications(owner,app_id,order_id,paid_at) SELECT $1,app_id,order_id,paid_at FROM market_publications WHERE owner=$2 ON CONFLICT(owner,app_id) DO NOTHING',[owner,old]);
+  await client.query('DELETE FROM market_publications WHERE owner=$1',[old]);
   for(const table of ['app_projects','public_apps','app_versions','ai_builds','support_tickets'])await client.query('UPDATE '+table+' SET owner=$1 WHERE owner=$2',[owner,old]);
   await client.query('UPDATE app_projects SET archived_at=$1 WHERE owner=$2 AND id IN (SELECT id FROM app_projects WHERE owner=$2 AND archived_at IS NULL AND deleted_at IS NULL ORDER BY updated_at DESC OFFSET 20)',[Date.now(),owner]);
   await client.query('INSERT INTO workspace_links(source_owner,owner,created_at) VALUES($1,$2,$3) ON CONFLICT(source_owner) DO UPDATE SET owner=EXCLUDED.owner',[old,owner,Date.now()]);

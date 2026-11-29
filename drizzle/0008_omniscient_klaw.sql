@@ -1,0 +1,1 @@
+ALTER TABLE `market_orders` ADD `send_lease` text;

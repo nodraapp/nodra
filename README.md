@@ -15,6 +15,7 @@ Describe a tool, edit its HTML/CSS/JavaScript, connect screens and run the compl
 - **Run and keep:** isolated previews, source versions, JSON project export and a standalone HTML app export.
 - **Save and publish:** private account apps, optional public snapshots, archive, independent copies, Trash and version restore.
 - **Gallery and Remix:** four working apps with connected screens. Try a budget planner, workshop calculator, task board or CSV explorer, then edit and save an independent copy without an AI request. Opt in to the public gallery to let other visitors discover, run and remix your published app.
+- **App marketplace:** authors can sell saved app versions for NDRA. Purchases unlock an account library copy; full sale payments go directly to a verified author wallet. New public apps have a one-time $1-equivalent publishing fee in NDRA; existing public apps and later updates retain their publishing credit. Exact transfers are verified against token, sender, recipient, amount, block and unique receipt before granting access.
 - **Maker profiles:** a public name, bio and stable author link. Gallery cards and published apps link to the maker’s listed apps; private and link-only apps stay outside author pages.
 - **Account recovery:** email/password sign-in, guest-app transfer and a downloadable one-use Recovery Kit.
 - **Fix deliberately:** visible runtime errors and an explicit Fix with AI action. Reload retrieves the saved request; it does not submit another build.
@@ -38,7 +39,7 @@ npm run check
 npm run build:vercel
 ```
 
-The current suite has **44 checks**, covering graph calculations, screen connections, save conflicts, owner isolation, publishing/revocation, public author profiles, profile ownership and stable links, AI idempotency and quotas, repair, archive/Trash, version restore and backup encryption.
+The current suite has **55 checks**, covering graph calculations, screen connections, save conflicts, owner isolation, publishing/revocation, public author profiles, profile ownership and stable links, exact NDRA amounts, paid-source isolation, wallet challenges, unique receipts, rollback and purchased-version persistence, AI idempotency and quotas, repair, archive/Trash, version restore and backup encryption.
 
 ## Deploy your own instance
 
@@ -56,6 +57,8 @@ vercel --prod
 ```
 
 For a local full Postgres/auth preview, provide your own .env.vercel.local and an .env.operations.local file, then run node scripts/dev-full.mjs. Provider calls in that preview are disabled unless NODRA_QA_ALLOW_PROVIDER=1 is explicitly set.
+
+Marketplace payments use an injected browser wallet on Robinhood Chain, an account-scoped one-use wallet message and direct ERC-20 transfers. The server verifies a safe-chain receipt before committing a publication credit or purchased snapshot. No contract deployment, custody key, allowance or automatic withdrawal is used. The first live wallet transfer still needs an explicit end-user approval; local UI checks use isolated synthetic receipts. NODRA_RPC_URL can configure a dedicated server RPC. NODRA_MARKET_PAUSED=1 pauses new orders while retaining receipt verification and library access.
 
 Saved Build app source is account-backed. Workspace graph drafts and runtime inputs remain on the device; JSON export provides a portable copy. Publishing creates an opt-in runnable snapshot and strips runtime inputs/history. Unpublish revokes the hosted snapshot.
 

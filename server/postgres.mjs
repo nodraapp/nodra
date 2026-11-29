@@ -14,7 +14,7 @@ export function translateSql(sql,args=[]){
 }
 // Keep the Sites handlers portable; the database remains a real Postgres store.
 export function postgresAdapter(pool){
- return {prepare(sql){let args=[];return {
+ return {async transaction(action){const client=await pool.connect();try{await client.query('BEGIN');await client.query('SELECT pg_advisory_xact_lock(46630001)');const result=await action({prepare(sql){let args=[];return {bind(...values){args=values;return this;},async first(){return (await client.query(translateSql(sql,args),args)).rows[0]??null;},async all(){return {results:(await client.query(translateSql(sql,args),args)).rows};},async run(){return {meta:{changes:(await client.query(translateSql(sql,args),args)).rowCount}};}};}});await client.query('COMMIT');return result;}catch(e){await client.query('ROLLBACK');throw e;}finally{client.release();}},prepare(sql){let args=[];return {
   bind(...values){args=values;return this;},
   async execute(){
    const client=await pool.connect();

@@ -1,8 +1,10 @@
+import {ndraUnits} from '../shared/market.mjs';
+import {checkout} from './market-client.mjs';
 export function setupPublication({getEntry,save,api,toast}){
  const dialog=document.querySelector('#publish-dialog'),status=dialog.querySelector('[role=status]'),publish=dialog.querySelector('[data-publish=publish]'),revoke=dialog.querySelector('[data-publish=revoke]'),link=dialog.querySelector('#published-link'),open=dialog.querySelector('#published-open'),include=dialog.querySelector('#publish-data'),listed=dialog.querySelector('#publish-gallery'),description=dialog.querySelector('#gallery-description'),category=dialog.querySelector('#gallery-category'),unlist=dialog.querySelector('[data-publish=unlist]');
- let target=null,publication=null,busy=false;
+ let target=null,publication=null,busy=false,feeRequired=false;const access=document.querySelector('#publish-access'),price=document.querySelector('#publish-price');
  function render(){
-  const available=!!publication;
+  const available=!!publication;document.querySelector('#publish-price-fields').hidden=access.value!=='paid';access.disabled=busy||!!publication;price.disabled=busy;document.querySelector('#publication-fee-note').textContent=feeRequired?'First publication: $1 in NDRA. Review the exact token amount before paying.':'No publishing payment needed for this app.'+(publication?.accessMode==='free'?' This version was shared for free. Duplicate the app to sell a separate edition.':'');
   link.value=available?new URL(publication.url,location.origin).href:'';
   dialog.querySelector('#published-actions').hidden=!available;
   open.href=available?link.value:'#';revoke.hidden=!available;
@@ -17,7 +19,7 @@ export function setupPublication({getEntry,save,api,toast}){
   try{
    if((target.dirty||!target.revision)&&!await save())throw Error('Save the app before publishing.');
    if(target!==getEntry())throw Error('The selected app changed. Close this dialog and try again.');
-   publication=(await api('/api/apps/'+target.app.id+'/publication')).publication;
+   const settings=await api('/api/apps/'+target.app.id+'/publication');publication=settings.publication;feeRequired=settings.feeRequired;document.querySelector('#market-publishing').hidden=!settings.marketEnabled;access.value=publication?.accessMode||'free';price.value=publication?.priceNdra==='0'?'':publication?.priceNdra||'';
    include.checked=!!publication?.includeStartingData;
    listed.checked=!!publication?.listedInGallery;description.value=publication?.galleryDescription||target.app.screens[0]?.artifact.summary?.slice(0,220)||'';category.value=publication?.galleryCategory||'Everyday tools';
    status.textContent=publication?(publication.listedInGallery?'Listed in gallery · ':'')+'Published version '+publication.revision+' · saved source version '+publication.sourceRevision:'Ready to publish a separate copy of your app.';
@@ -25,7 +27,7 @@ export function setupPublication({getEntry,save,api,toast}){
   finally{busy=false;render();publish.disabled=!target;}
  }
  document.querySelector('#publish-app').addEventListener('click',show);
- listed.addEventListener('change',render);
+ listed.addEventListener('change',render);access.addEventListener('change',render);
  dialog.addEventListener('click',async event=>{
   const action=event.target.closest('[data-publish]')?.dataset.publish;if(!action)return;
   if(action==='close'){if(!busy)dialog.close();return;}
@@ -36,12 +38,14 @@ export function setupPublication({getEntry,save,api,toast}){
    if(action==='publish'){
     if(listed.checked&&(!description.reportValidity()||!category.reportValidity()))return;
     if(target.dirty&&!await save())throw Error('Save the latest app before publishing.');
-    const data=await api('/api/apps/'+target.app.id+'/publication',{method:'POST',body:JSON.stringify({sourceRevision:target.revision,basePublicationRevision:publication?.revision||0,includeStartingData:include.checked,listedInGallery:listed.checked,galleryDescription:description.value,galleryCategory:category.value})});
-    publication=data.publication;status.textContent='Published version '+publication.revision+'. '+(publication.listedInGallery?'Your app is in the gallery. Other people can open and remix this version.':'Anyone with the link can run and remix this version.');toast(publication.listedInGallery?'Your app is published in the gallery.':'Your app is published. Share its link.');
+    if(access.value==='paid')ndraUnits(price.value);
+    if(feeRequired){const paid=await checkout({kind:'publication',subjectId:target.app.id});if(!paid)return;feeRequired=false;}
+    const data=await api('/api/apps/'+target.app.id+'/publication',{method:'POST',body:JSON.stringify({sourceRevision:target.revision,basePublicationRevision:publication?.revision||0,includeStartingData:include.checked,listedInGallery:listed.checked,galleryDescription:description.value,galleryCategory:category.value,accessMode:access.value,priceNdra:price.value})});
+    publication=data.publication;status.textContent='Published version '+publication.revision+'. '+(publication.accessMode==='paid'?'Buyers can unlock this saved version with NDRA.':publication.listedInGallery?'Your app is in the gallery. Other people can open and remix this version.':'Anyone with the link can run and remix this version.');toast(publication.listedInGallery?'Your app is published in the gallery.':'Your app is published. Share its link.');
    }else if(action==='unlist'){
     const data=await api('/api/apps/'+target.app.id+'/publication',{method:'PATCH',body:JSON.stringify({basePublicationRevision:publication?.revision||0,listedInGallery:false})});publication=data.publication;listed.checked=false;status.textContent='Removed from the gallery. Your published link still works.';toast('Gallery listing removed. Your app and published link are unchanged.');
    }else if(action==='revoke'){
-    await api('/api/apps/'+target.app.id+'/publication',{method:'DELETE',body:JSON.stringify({basePublicationRevision:publication?.revision||0})});publication=null;status.textContent='Unpublished. The link no longer opens the app. Your private copy is saved.';toast('Published link removed.');
+    await api('/api/apps/'+target.app.id+'/publication',{method:'DELETE',body:JSON.stringify({basePublicationRevision:publication?.revision||0})});const wasPaid=publication?.accessMode==='paid';publication=null;status.textContent=wasPaid?'Unpublished. New sales are stopped; buyers keep their purchased copy.':'Unpublished. The link no longer opens the app. Your private copy is saved.';toast('Published link removed.');
    }
   }catch(e){status.textContent=e.message;}
   finally{busy=false;render();}
